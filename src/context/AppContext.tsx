@@ -1,0 +1,566 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import {
+  getDayInfo,
+  getTodaySolar,
+  shiftSolarDate,
+  type DayInfo,
+  type SolarDate,
+} from '../core/lunar/calendar';
+import { createSampleEvents, decodeFamilyShareCode } from '../core/events/engine';
+import type { CalendarEvent } from '../core/events/types';
+import type { PrayerHostProfile } from '../core/prayers/prayers';
+import { syncEventNotifications } from '../core/notifications';
+
+export type AppTab = 'today' | 'month' | 'events' | 'tools' | 'settings';
+
+interface EventModalState {
+  isOpen: boolean;
+  editingEvent?: CalendarEvent;
+  defaultDate?: SolarDate;
+}
+
+export interface PrayerModalState {
+  isOpen: boolean;
+  templateId: string;
+  dayInfo?: DayInfo;
+  event?: CalendarEvent;
+  yearsElapsed?: number;
+}
+
+interface QrModalState {
+  isOpen: boolean;
+  initialTab: 'share' | 'import';
+  prefilledCode?: string;
+}
+
+export interface ShareCardModalState {
+  isOpen: boolean;
+  mode: 'daily' | 'memorial';
+  dayInfo?: DayInfo;
+  event?: CalendarEvent;
+  yearsElapsed?: number;
+}
+
+interface AppSettings {
+  theme: 'light' | 'dark';
+  showHoangDaoDots: boolean;
+  mondayFirst: boolean;
+  largeText: boolean;
+  showMonthlyArt: boolean;
+}
+
+interface AppContextValue {
+  activeTab: AppTab;
+  setActiveTab: (tab: AppTab) => void;
+  selectedDate: SolarDate;
+  setSelectedDate: (date: SolarDate) => void;
+  displayMonth: number;
+  setDisplayMonth: (month: number) => void;
+  jumpToDate: (date: SolarDate, switchTab?: AppTab) => void;
+  events: CalendarEvent[];
+  addEvent: (input: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>) => CalendarEvent;
+  updateEvent: (id: string, input: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  deleteEvent: (id: string) => void;
+  toggleEventChecklistItem: (eventId: string, itemId: string) => void;
+  resetEventChecklist: (eventId: string) => void;
+  importEvents: (incoming: CalendarEvent[], mode: 'merge' | 'replace') => number;
+  loadSampleEvents: () => void;
+  clearAllEvents: () => void;
+  settings: AppSettings;
+  toggleTheme: () => void;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  prayerHost: PrayerHostProfile;
+  updatePrayerHost: (patch: Partial<PrayerHostProfile>) => void;
+  eventModal: EventModalState;
+  openAddEventModal: (defaultDate?: SolarDate) => void;
+  openEditEventModal: (event: CalendarEvent) => void;
+  closeEventModal: () => void;
+  prayerModal: PrayerModalState;
+  openPrayerModal: (params?: {
+    templateId?: string;
+    dayInfo?: DayInfo;
+    event?: CalendarEvent;
+    yearsElapsed?: number;
+  }) => void;
+  closePrayerModal: () => void;
+  qrModal: QrModalState;
+  openQrModal: (tab?: 'share' | 'import', prefilledCode?: string) => void;
+  closeQrModal: () => void;
+  spotlightOpen: boolean;
+  openSpotlight: () => void;
+  closeSpotlight: () => void;
+  shareCardModal: ShareCardModalState;
+  openDailyShareCard: (dayInfo: DayInfo) => void;
+  openMemorialShareCard: (event: CalendarEvent, dayInfo: DayInfo, yearsElapsed?: number) => void;
+  closeShareCardModal: () => void;
+  triggerHaptic: () => void;
+}
+
+const EVENTS_KEY = 'lich_viet_nam_events_v1';
+const SETTINGS_KEY = 'lich_viet_nam_settings_v1';
+const HOST_KEY = 'lich_viet_nam_prayer_host_v2';
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+function loadInitialEvents(): CalendarEvent[] {
+  try {
+    const raw = localStorage.getItem(EVENTS_KEY);
+    if (raw === null) {
+      const samples = createSampleEvents();
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(samples));
+      return samples;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CalendarEvent[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadInitialSettings(): AppSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AppSettings>;
+      return {
+        theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        showHoangDaoDots: parsed.showHoangDaoDots ?? true,
+        mondayFirst: parsed.mondayFirst ?? true,
+        largeText: parsed.largeText ?? false,
+        showMonthlyArt: parsed.showMonthlyArt ?? true,
+      };
+    }
+  } catch {
+    // Ignore
+  }
+  return {
+    theme: 'light',
+    showHoangDaoDots: true,
+    mondayFirst: true,
+    largeText: false,
+    showMonthlyArt: true,
+  };
+}
+
+function loadInitialHost(): PrayerHostProfile {
+  try {
+    const raw = localStorage.getItem(HOST_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<PrayerHostProfile>;
+      return {
+        hostName: parsed.hostName ?? '',
+        address: parsed.address ?? '',
+      };
+    }
+  } catch {
+    // Ignore
+  }
+  return { hostName: '', address: '' };
+}
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [activeTab, setActiveTab] = useState<AppTab>('today');
+  const [selectedDate, setSelectedDate] = useState<SolarDate>(() => getTodaySolar());
+  const [displayMonth, setDisplayMonth] = useState<number>(() => getTodaySolar().month);
+  const [events, setEvents] = useState<CalendarEvent[]>(loadInitialEvents);
+  const [settings, setSettings] = useState<AppSettings>(loadInitialSettings);
+  const [prayerHost, setPrayerHost] = useState<PrayerHostProfile>(loadInitialHost);
+  const [eventModal, setEventModal] = useState<EventModalState>({ isOpen: false });
+  const [prayerModal, setPrayerModal] = useState<PrayerModalState>({
+    isOpen: false,
+    templateId: 'ngay_gio',
+  });
+  const [qrModal, setQrModal] = useState<QrModalState>({
+    isOpen: false,
+    initialTab: 'share',
+  });
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
+  const [shareCardModal, setShareCardModal] = useState<ShareCardModalState>({
+    isOpen: false,
+    mode: 'daily',
+  });
+
+  // Keep displayMonth synced whenever selectedDate changes
+  useEffect(() => {
+    setDisplayMonth(selectedDate.month);
+  }, [selectedDate.month]);
+
+  // Auto-detect incoming Family Share link (#share=LV2:...)
+  useEffect(() => {
+    try {
+      const hash = window.location.hash;
+      if (hash && hash.includes('share=LV2:')) {
+        const decoded = decodeFamilyShareCode(hash);
+        if (decoded.length > 0) {
+          setQrModal({ isOpen: true, initialTab: 'import', prefilledCode: hash });
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
+    } catch {
+      // Ignore
+    }
+    void syncEventNotifications(events);
+  }, [events]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HOST_KEY, JSON.stringify(prayerHost));
+    } catch {
+      // Ignore
+    }
+  }, [prayerHost]);
+
+  // Persist & apply theme + Large Text mode + StatusBar
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignore
+    }
+    const root = document.documentElement;
+    root.classList.toggle('dark', settings.theme === 'dark');
+    root.classList.toggle('large-text', settings.largeText);
+    if (Capacitor.isNativePlatform()) {
+      void StatusBar.setStyle({
+        style: settings.theme === 'dark' ? Style.Dark : Style.Light,
+      }).catch(() => {});
+    }
+  }, [settings]);
+
+  // v3.0 Desktop Keyboard Shortcuts (Ctrl+K / / Spotlight, ← → shift day, T Today, N New Event)
+  useEffect(() => {
+    const anyModalOpen =
+      eventModal.isOpen ||
+      prayerModal.isOpen ||
+      qrModal.isOpen ||
+      spotlightOpen ||
+      shareCardModal.isOpen;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSpotlightOpen((v) => !v);
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (isTyping || anyModalOpen) return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        setSpotlightOpen(true);
+      } else if (e.key === 'ArrowLeft' && (activeTab === 'today' || activeTab === 'month')) {
+        e.preventDefault();
+        setSelectedDate((prev) => shiftSolarDate(prev, -1));
+      } else if (e.key === 'ArrowRight' && (activeTab === 'today' || activeTab === 'month')) {
+        e.preventDefault();
+        setSelectedDate((prev) => shiftSolarDate(prev, 1));
+      } else if (e.key.toLowerCase() === 't') {
+        setSelectedDate(getTodaySolar());
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        setEventModal({ isOpen: true, defaultDate: selectedDate });
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeTab,
+    eventModal.isOpen,
+    prayerModal.isOpen,
+    qrModal.isOpen,
+    spotlightOpen,
+    shareCardModal.isOpen,
+    selectedDate,
+  ]);
+
+  const triggerHaptic = useCallback(() => {
+    if (Capacitor.isNativePlatform()) {
+      void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+    }
+  }, []);
+
+  const jumpToDate = useCallback((date: SolarDate, switchTab?: AppTab) => {
+    setSelectedDate(date);
+    if (switchTab) setActiveTab(switchTab);
+  }, []);
+
+  const addEvent = useCallback(
+    (input: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>): CalendarEvent => {
+      const now = new Date().toISOString();
+      const created: CalendarEvent = {
+        ...input,
+        id:
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `ev-${Date.now()}`,
+        createdAt: now,
+        updatedAt: now,
+      };
+      setEvents((prev) => [created, ...prev]);
+      return created;
+    },
+    []
+  );
+
+  const updateEvent = useCallback(
+    (id: string, input: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>) => {
+      const now = new Date().toISOString();
+      setEvents((prev) =>
+        prev.map((ev) => (ev.id === id ? { ...ev, ...input, updatedAt: now } : ev))
+      );
+    },
+    []
+  );
+
+  const deleteEvent = useCallback((id: string) => {
+    setEvents((prev) => prev.filter((ev) => ev.id !== id));
+  }, []);
+
+  const toggleEventChecklistItem = useCallback((eventId: string, itemId: string) => {
+    setEvents((prev) =>
+      prev.map((ev) => {
+        if (ev.id !== eventId || !ev.checklist) return ev;
+        return {
+          ...ev,
+          updatedAt: new Date().toISOString(),
+          checklist: ev.checklist.map((c) => (c.id === itemId ? { ...c, done: !c.done } : c)),
+        };
+      })
+    );
+  }, []);
+
+  const resetEventChecklist = useCallback((eventId: string) => {
+    setEvents((prev) =>
+      prev.map((ev) => {
+        if (ev.id !== eventId || !ev.checklist) return ev;
+        return {
+          ...ev,
+          updatedAt: new Date().toISOString(),
+          checklist: ev.checklist.map((c) => ({ ...c, done: false })),
+        };
+      })
+    );
+  }, []);
+
+  const importEvents = useCallback((incoming: CalendarEvent[], mode: 'merge' | 'replace'): number => {
+    if (mode === 'replace') {
+      setEvents(incoming);
+      return incoming.length;
+    }
+    let addedCount = 0;
+    setEvents((prev) => {
+      const bySignature = new Map(
+        prev.map((e) => [`${e.title.toLowerCase()}|${e.calendarType}|${e.day}|${e.month}`, e])
+      );
+      for (const item of incoming) {
+        const sig = `${item.title.toLowerCase()}|${item.calendarType}|${item.day}|${item.month}`;
+        if (!bySignature.has(sig)) addedCount++;
+        bySignature.set(sig, item);
+      }
+      return Array.from(bySignature.values());
+    });
+    return addedCount > 0 ? addedCount : incoming.length;
+  }, []);
+
+  const loadSampleEvents = useCallback(() => {
+    const samples = createSampleEvents();
+    setEvents((prev) => {
+      const existingIds = new Set(prev.map((e) => e.id));
+      const toAdd = samples.filter((s) => !existingIds.has(s.id));
+      return [...toAdd, ...prev];
+    });
+  }, []);
+
+  const clearAllEvents = useCallback(() => {
+    setEvents([]);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setSettings((prev) => ({
+      ...prev,
+      theme: prev.theme === 'dark' ? 'light' : 'dark',
+    }));
+  }, []);
+
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const updatePrayerHost = useCallback((patch: Partial<PrayerHostProfile>) => {
+    setPrayerHost((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const openAddEventModal = useCallback(
+    (defaultDate?: SolarDate) => {
+      setEventModal({ isOpen: true, defaultDate: defaultDate ?? selectedDate });
+    },
+    [selectedDate]
+  );
+
+  const openEditEventModal = useCallback((event: CalendarEvent) => {
+    setEventModal({ isOpen: true, editingEvent: event });
+  }, []);
+
+  const closeEventModal = useCallback(() => {
+    setEventModal({ isOpen: false });
+  }, []);
+
+  const openPrayerModal = useCallback(
+    (params?: {
+      templateId?: string;
+      dayInfo?: DayInfo;
+      event?: CalendarEvent;
+      yearsElapsed?: number;
+    }) => {
+      const fallbackDay = getDayInfo(selectedDate.day, selectedDate.month, selectedDate.year);
+      setPrayerModal({
+        isOpen: true,
+        templateId: params?.templateId ?? 'ngay_gio',
+        dayInfo: params?.dayInfo ?? fallbackDay,
+        event: params?.event,
+        yearsElapsed: params?.yearsElapsed,
+      });
+    },
+    [selectedDate]
+  );
+
+  const closePrayerModal = useCallback(() => {
+    setPrayerModal((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const openQrModal = useCallback((tab: 'share' | 'import' = 'share', prefilledCode?: string) => {
+    setQrModal({ isOpen: true, initialTab: tab, prefilledCode });
+  }, []);
+
+  const closeQrModal = useCallback(() => {
+    setQrModal((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const openSpotlight = useCallback(() => setSpotlightOpen(true), []);
+  const closeSpotlight = useCallback(() => setSpotlightOpen(false), []);
+
+  const openDailyShareCard = useCallback((dayInfo: DayInfo) => {
+    setShareCardModal({ isOpen: true, mode: 'daily', dayInfo });
+  }, []);
+
+  const openMemorialShareCard = useCallback(
+    (event: CalendarEvent, dayInfo: DayInfo, yearsElapsed?: number) => {
+      setShareCardModal({ isOpen: true, mode: 'memorial', event, dayInfo, yearsElapsed });
+    },
+    []
+  );
+
+  const closeShareCardModal = useCallback(() => {
+    setShareCardModal((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      activeTab,
+      setActiveTab,
+      selectedDate,
+      setSelectedDate,
+      displayMonth,
+      setDisplayMonth,
+      jumpToDate,
+      events,
+      addEvent,
+      updateEvent,
+      deleteEvent,
+      toggleEventChecklistItem,
+      resetEventChecklist,
+      importEvents,
+      loadSampleEvents,
+      clearAllEvents,
+      settings,
+      toggleTheme,
+      updateSettings,
+      prayerHost,
+      updatePrayerHost,
+      eventModal,
+      openAddEventModal,
+      openEditEventModal,
+      closeEventModal,
+      prayerModal,
+      openPrayerModal,
+      closePrayerModal,
+      qrModal,
+      openQrModal,
+      closeQrModal,
+      spotlightOpen,
+      openSpotlight,
+      closeSpotlight,
+      shareCardModal,
+      openDailyShareCard,
+      openMemorialShareCard,
+      closeShareCardModal,
+      triggerHaptic,
+    }),
+    [
+      activeTab,
+      selectedDate,
+      displayMonth,
+      jumpToDate,
+      events,
+      addEvent,
+      updateEvent,
+      deleteEvent,
+      toggleEventChecklistItem,
+      resetEventChecklist,
+      importEvents,
+      loadSampleEvents,
+      clearAllEvents,
+      settings,
+      toggleTheme,
+      updateSettings,
+      prayerHost,
+      updatePrayerHost,
+      eventModal,
+      openAddEventModal,
+      openEditEventModal,
+      closeEventModal,
+      prayerModal,
+      openPrayerModal,
+      closePrayerModal,
+      qrModal,
+      openQrModal,
+      closeQrModal,
+      spotlightOpen,
+      openSpotlight,
+      closeSpotlight,
+      shareCardModal,
+      openDailyShareCard,
+      openMemorialShareCard,
+      closeShareCardModal,
+      triggerHaptic,
+    ]
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export function useApp(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}

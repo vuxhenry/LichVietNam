@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="paper4" cx="50%" cy="48%" r="70%">
+      <stop offset="0%" stop-color="#FAF8F2"/>
+      <stop offset="100%" stop-color="#F2EFE6"/>
+    </radialGradient>
+    <radialGradient id="washSage" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9BB89E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#9BB89E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lilyPetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F5F3EA"/>
+      <stop offset="100%" stop-color="#DCE4D5"/>
+    </linearGradient>
+    <linearGradient id="stemGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#769474"/>
+      <stop offset="100%" stop-color="#536E54"/>
+    </linearGradient>
+    <filter id="soft4" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#paper4)"/>
+  <!-- Soft watercolor sage washes at corners -->
+  <circle cx="1420" cy="180" r="320" fill="url(#washSage)" filter="url(#soft4)"/>
+  <circle cx="160" cy="820" r="300" fill="url(#washSage)" filter="url(#soft4)"/>
+
+  <!-- Top-Right Loa Kèn Cluster -->
+  <g transform="translate(1240, -10)" opacity="0.92">
+    <path d="M360,20 C280,100 220,180 120,250" stroke="url(#stemGreen)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M340,120 C270,190 230,270 190,360" stroke="url(#stemGreen)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Slender sage leaves -->
+    <path d="M260,115 C210,75 150,70 105,95 C160,115 215,120 260,115 Z" fill="#89A688" opacity="0.65"/>
+    <path d="M290,170 C245,210 210,270 210,330 C255,275 280,220 290,170 Z" fill="#7C9A7B" opacity="0.58"/>
+    <path d="M320,90 C280,20 245,-5 190,-10 C240,35 280,65 320,90 Z" fill="#9BB699" opacity="0.55"/>
+
+    <!-- Lily Flower 1 -->
+    <g transform="translate(120, 248) rotate(-28)">
+      <path d="M0,0 C-45,-18 -95,-12 -135,14 C-92,32 -42,30 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.3"/>
+      <path d="M0,0 C-38,-46 -88,-62 -130,-48 C-98,-12 -52,6 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.3"/>
+      <path d="M0,0 C-22,42 -62,76 -110,74 C-80,38 -38,16 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.3"/>
+      <path d="M-8,0 C-42,-8 -74,-12 -102,-6" stroke="#C5A34E" stroke-width="1.4" fill="none"/>
+      <path d="M-8,4 C-40,12 -70,22 -96,20" stroke="#C5A34E" stroke-width="1.4" fill="none"/>
+      <ellipse cx="-105" cy="-6" rx="5.5" ry="2.5" fill="#D4A63B"/>
+      <ellipse cx="-99" cy="20" rx="5.5" ry="2.5" fill="#D4A63B"/>
+    </g>
+
+    <!-- Lily Flower 2 -->
+    <g transform="translate(220, 145) rotate(-52)">
+      <path d="M0,0 C-42,-16 -90,-10 -128,12 C-86,28 -40,26 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.2"/>
+      <path d="M0,0 C-34,-42 -80,-56 -118,-42 C-88,-10 -48,6 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.2"/>
+      <path d="M0,0 C-18,38 -56,68 -100,66 C-72,34 -34,14 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.2"/>
+      <ellipse cx="-95" cy="-4" rx="5" ry="2.2" fill="#D4A63B"/>
+    </g>
+
+    <!-- Lily Bud -->
+    <g transform="translate(188, 355) rotate(-72)">
+      <path d="M0,0 C-30,-16 -68,-12 -96,0 C-68,14 -30,16 0,0 Z" fill="#EEF1E6" stroke="#8DA08A" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <!-- Bottom-Left Loa Kèn Accent -->
+  <g transform="translate(-30, 560)" opacity="0.88">
+    <path d="M10,450 C70,340 130,240 225,155" stroke="url(#stemGreen)" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M85,355 C140,340 195,310 245,260 C185,290 135,318 85,355 Z" fill="#88A586" opacity="0.62"/>
+    <path d="M125,295 C90,235 80,175 95,120 C118,185 128,240 125,295 Z" fill="#7D9A7B" opacity="0.55"/>
+    <g transform="translate(226, 152) rotate(148)">
+      <path d="M0,0 C-45,-18 -98,-10 -138,14 C-92,32 -42,30 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.3"/>
+      <path d="M0,0 C-36,-44 -86,-60 -128,-46 C-96,-10 -50,8 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.3"/>
+      <path d="M0,0 C-20,40 -60,72 -106,70 C-76,36 -36,16 0,0 Z" fill="url(#lilyPetal)" stroke="#9AA896" stroke-width="1.3"/>
+      <ellipse cx="-102" cy="-5" rx="5" ry="2.5" fill="#D4A63B"/>
+      <ellipse cx="-94" cy="18" rx="5" ry="2.5" fill="#D4A63B"/>
+    </g>
+  </g>
+</svg>

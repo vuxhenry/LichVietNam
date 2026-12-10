@@ -1,0 +1,19 @@
+{
+  "name": "Lịch Việt Nam — Âm Lịch & Ngày Giỗ",
+  "short_name": "Lịch Việt",
+  "description": "Xem Âm lịch, Dương lịch, Ngày Hoàng Đạo, 24 Tiết Khí và quản lý Ngày Giỗ, Sinh Nhật.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F4F0",
+  "theme_color": "#C53030",
+  "orientation": "portrait-primary",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

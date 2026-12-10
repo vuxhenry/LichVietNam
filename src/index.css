@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-serif: "Noto Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", "Noto Serif", Georgia, serif;
+}
+
+@layer base {
+  :root {
+    --canvas: #f5f4f0;
+    --surface: #ffffff;
+    --surface-muted: #eeede7;
+    --hairline: rgba(20, 20, 19, 0.09);
+    --ink: #111110;
+    --ink-2: #3d3c38;
+    --ink-3: #595853;
+    --accent: #be2626;
+    --accent-hover: #a11e1e;
+    --accent-soft: rgba(190, 38, 38, 0.11);
+    --jade: #146342;
+    --jade-soft: rgba(20, 99, 66, 0.12);
+    --gold: #8c5910;
+    --gold-soft: rgba(140, 89, 16, 0.12);
+  }
+
+  .dark {
+    --canvas: #0b0b0d;
+    --surface: #161619;
+    --surface-muted: #222227;
+    --hairline: rgba(255, 255, 255, 0.1);
+    --ink: #f8f8fa;
+    --ink-2: #cbc9d2;
+    --ink-3: #a2a1ac;
+    --accent: #f05257;
+    --accent-hover: #f76569;
+    --accent-soft: rgba(240, 82, 87, 0.18);
+    --jade: #34d399;
+    --jade-soft: rgba(52, 211, 153, 0.16);
+    --gold: #f0b649;
+    --gold-soft: rgba(240, 182, 73, 0.16);
+  }
+
+  /* v3.0 Large Text & High Contrast Mode for Parents / Seniors */
+  html.large-text {
+    font-size: 18.5px;
+    --ink-2: #292825;
+    --ink-3: #43423e;
+  }
+
+  html.dark.large-text {
+    --ink-2: #e4e4ea;
+    --ink-3: #c1c1ca;
+  }
+
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+    max-width: 100vw;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* iOS-grade elevated frosted card with crisp text contrast */
+.ios-card {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border: 1px solid var(--hairline);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 8px 24px -12px rgba(20, 20, 19, 0.08);
+}
+
+.dark .ios-card {
+  background-color: rgba(22, 22, 25, 0.9);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Frosted glass dock & bars */
+.ios-glass {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(20, 20, 19, 0.07);
+}
+
+.dark .ios-glass {
+  background-color: rgba(24, 24, 28, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* Segmented control track */
+.ios-segment {
+  background-color: rgba(20, 20, 19, 0.05);
+}
+
+.dark .ios-segment {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Default hero ambient glow (uses background-image so it never wipes out solid background-color) */
+.hero-glow {
+  background-image: radial-gradient(
+    ellipse 70% 50% at 50% 0%,
+    rgba(197, 48, 48, 0.055) 0%,
+    rgba(166, 110, 27, 0.03) 45%,
+    transparent 80%
+  );
+}
+
+.dark .hero-glow {
+  background-image: radial-gradient(
+    ellipse 70% 50% at 50% 0%,
+    rgba(229, 72, 77, 0.1) 0%,
+    rgba(229, 169, 60, 0.04) 45%,
+    transparent 80%
+  );
+}
+
+/* v3.0 Seasonal Ambient Glows (Xuân, Hạ, Thu, Đông) */
+.hero-season-xuan {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(236, 72, 121, 0.11) 0%, rgba(251, 191, 36, 0.045) 48%, transparent 82%);
+}
+.dark .hero-season-xuan {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(244, 114, 152, 0.16) 0%, rgba(251, 191, 36, 0.05) 48%, transparent 82%);
+}
+
+.hero-season-ha {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(245, 158, 11, 0.12) 0%, rgba(239, 68, 68, 0.045) 48%, transparent 82%);
+}
+.dark .hero-season-ha {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(245, 158, 11, 0.16) 0%, rgba(239, 68, 68, 0.06) 48%, transparent 82%);
+}
+
+.hero-season-thu {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(194, 120, 24, 0.12) 0%, rgba(180, 83, 9, 0.05) 48%, transparent 82%);
+}
+.dark .hero-season-thu {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(229, 169, 60, 0.16) 0%, rgba(180, 83, 9, 0.06) 48%, transparent 82%);
+}
+
+.hero-season-dong {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(56, 132, 196, 0.11) 0%, rgba(148, 163, 184, 0.05) 48%, transparent 82%);
+}
+.dark .hero-season-dong {
+  background-image:
+    radial-gradient(ellipse 75% 58% at 50% -5%, rgba(96, 165, 250, 0.15) 0%, rgba(148, 163, 184, 0.05) 48%, transparent 82%);
+}
+
+/* Smooth view & transition animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-view {
+  animation: fadeSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3D Calendar Page Flip Animation (compositor-safe: uses inline perspective & resets to transform:none) */
+@keyframes calendarFlipNext {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(-34deg) translateX(14px) scale(0.975);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(2.5deg) translateX(-1px) scale(1.002);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes calendarFlipPrev {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(34deg) translateX(-14px) scale(0.975);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(-2.5deg) translateX(1px) scale(1.002);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-flip-next {
+  backface-visibility: hidden;
+  animation: calendarFlipNext 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-flip-prev {
+  backface-visibility: hidden;
+  animation: calendarFlipPrev 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flip-next,
+  .animate-flip-prev,
+  .animate-backdrop-in,
+  .animate-backdrop-out,
+  .animate-sheet-in,
+  .animate-sheet-out,
+  .animate-item-pop,
+  .animate-shake {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Tactile iOS Modal / Event Sheet Animations */
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0.4;
+    transform: translateY(48px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetSlideDown {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.97);
+  }
+}
+
+@keyframes itemPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes inputShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 220ms ease-out both;
+}
+
+.animate-backdrop-out {
+  animation: backdropOut 190ms ease-in both;
+}
+
+.animate-sheet-in {
+  animation: sheetSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sheet-out {
+  animation: sheetSlideDown 190ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.animate-item-pop {
+  animation: itemPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shake {
+  animation: inputShake 340ms ease-in-out both;
+}
+
+/* Sculptural 3D Raised Numeral Effect on Daily Calendar Sheet */
+.day-numeral-3d {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 rgba(20, 20, 19, 0.16),
+    0 4px 0 rgba(20, 20, 19, 0.1),
+    0 6px 10px rgba(20, 20, 19, 0.14),
+    0 16px 28px rgba(20, 20, 19, 0.14);
+}
+
+.dark .day-numeral-3d {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25),
+    0 2px 0 #070709,
+    0 4px 0 rgba(0, 0, 0, 0.8),
+    0 6px 0 rgba(0, 0, 0, 0.55),
+    0 14px 28px rgba(0, 0, 0, 0.8),
+    0 0 26px rgba(255, 255, 255, 0.12);
+}
+
+.day-numeral-3d-accent {
+  text-shadow:
+    0 1px 0 rgba(255, 240, 240, 0.65),
+    0 2px 0 #8a1919,
+    0 4px 0 rgba(138, 25, 25, 0.45),
+    0 7px 14px rgba(190, 38, 38, 0.24),
+    0 18px 32px rgba(190, 38, 38, 0.18);
+}
+
+.dark .day-numeral-3d-accent {
+  text-shadow:
+    0 1px 0 rgba(255, 190, 190, 0.35),
+    0 2px 0 #6e1418,
+    0 4px 0 #3f0a0c,
+    0 6px 0 rgba(0, 0, 0, 0.65),
+    0 16px 30px rgba(0, 0, 0, 0.85),
+    0 0 32px rgba(240, 82, 87, 0.28);
+}
+
+/* Hide keyboard shortcut badges & hints on all mobile/tablet touch devices (phones, iPad, Galaxy Tab) */
+@media (hover: none), (pointer: coarse), (max-width: 1023px) {
+  .desktop-only-kbd {
+    display: none !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .touch-only-ctrl {
+    display: none !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 128, 0.22);
+  border-radius: 9999px;
+}

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="paper5" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#FAF7F1"/>
+      <stop offset="100%" stop-color="#F5EFE3"/>
+    </radialGradient>
+    <radialGradient id="washCoral" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E45746" stop-opacity="0.18"/>
+      <stop offset="65%" stop-color="#F29E6B" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#E45746" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="phuongPetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EA6652"/>
+      <stop offset="65%" stop-color="#D94538"/>
+      <stop offset="100%" stop-color="#B83228"/>
+    </linearGradient>
+    <filter id="soft5" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#paper5)"/>
+  <circle cx="1400" cy="160" r="340" fill="url(#washCoral)" filter="url(#soft5)"/>
+  <circle cx="150" cy="160" r="280" fill="url(#washCoral)" filter="url(#soft5)"/>
+
+  <!-- Upper-Right Flamboyant (Phượng Vĩ) Branch -->
+  <g transform="translate(1060, -20)" opacity="0.9">
+    <path d="M560,60 C430,115 310,165 180,235" stroke="#6E5748" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M440,110 C380,170 335,240 295,315" stroke="#6E5748" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Delicate feathery green fronds -->
+    <g fill="#7A9B71" opacity="0.58">
+      <ellipse cx="260" cy="160" rx="18" ry="5" transform="rotate(-35 260 160)"/>
+      <ellipse cx="285" cy="146" rx="18" ry="5" transform="rotate(-35 285 146)"/>
+      <ellipse cx="310" cy="132" rx="18" ry="5" transform="rotate(-35 310 132)"/>
+      <ellipse cx="335" cy="118" rx="18" ry="5" transform="rotate(-35 335 118)"/>
+      <ellipse cx="240" cy="195" rx="16" ry="4.5" transform="rotate(20 240 195)"/>
+      <ellipse cx="268" cy="206" rx="16" ry="4.5" transform="rotate(20 268 206)"/>
+      <ellipse cx="295" cy="218" rx="16" ry="4.5" transform="rotate(20 295 218)"/>
+      <ellipse cx="370" cy="220" rx="17" ry="4.5" transform="rotate(-25 370 220)"/>
+      <ellipse cx="395" cy="208" rx="17" ry="4.5" transform="rotate(-25 395 208)"/>
+      <ellipse cx="420" cy="195" rx="17" ry="4.5" transform="rotate(-25 420 195)"/>
+    </g>
+
+    <!-- Blossom 1 -->
+    <g transform="translate(190, 232) scale(0.95)">
+      <path d="M0,0 C-18,-32 -42,-48 -32,-62 C-16,-70 4,-42 0,0 Z" fill="url(#phuongPetal)" opacity="0.88"/>
+      <path d="M0,0 C24,-28 52,-38 56,-22 C54,-4 26,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.86"/>
+      <path d="M0,0 C30,14 48,40 34,52 C18,56 4,28 0,0 Z" fill="url(#phuongPetal)" opacity="0.82"/>
+      <path d="M0,0 C-12,34 -36,52 -48,40 C-50,24 -24,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.86"/>
+      <path d="M0,0 C-36,4 -58,-12 -52,-28 C-38,-36 -14,-14 0,0 Z" fill="#F8D9A0" stroke="#D94538" stroke-width="1.2" opacity="0.9"/>
+      <circle cx="0" cy="0" r="5" fill="#F5C35A"/>
+    </g>
+
+    <!-- Blossom 2 -->
+    <g transform="translate(302, 305) rotate(22) scale(0.85)">
+      <path d="M0,0 C-18,-32 -42,-48 -32,-62 C-16,-70 4,-42 0,0 Z" fill="url(#phuongPetal)" opacity="0.85"/>
+      <path d="M0,0 C24,-28 52,-38 56,-22 C54,-4 26,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.84"/>
+      <path d="M0,0 C30,14 48,40 34,52 C18,56 4,28 0,0 Z" fill="url(#phuongPetal)" opacity="0.8"/>
+      <path d="M0,0 C-12,34 -36,52 -48,40 C-50,24 -24,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.84"/>
+      <path d="M0,0 C-36,4 -58,-12 -52,-28 C-38,-36 -14,-14 0,0 Z" fill="#F8D9A0" stroke="#D94538" stroke-width="1.2" opacity="0.9"/>
+      <circle cx="0" cy="0" r="4.5" fill="#F5C35A"/>
+    </g>
+
+    <!-- Blossom 3 -->
+    <g transform="translate(415, 130) rotate(-18) scale(0.9)">
+      <path d="M0,0 C-18,-32 -42,-48 -32,-62 C-16,-70 4,-42 0,0 Z" fill="url(#phuongPetal)" opacity="0.86"/>
+      <path d="M0,0 C24,-28 52,-38 56,-22 C54,-4 26,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.86"/>
+      <path d="M0,0 C30,14 48,40 34,52 C18,56 4,28 0,0 Z" fill="url(#phuongPetal)" opacity="0.82"/>
+      <path d="M0,0 C-12,34 -36,52 -48,40 C-50,24 -24,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.84"/>
+      <path d="M0,0 C-36,4 -58,-12 -52,-28 C-38,-36 -14,-14 0,0 Z" fill="#F8D9A0" stroke="#D94538" stroke-width="1.2" opacity="0.9"/>
+      <circle cx="0" cy="0" r="4.5" fill="#F5C35A"/>
+    </g>
+  </g>
+
+  <!-- Upper-Left Accent Twig & Floating Petals -->
+  <g transform="translate(-10, 20)" opacity="0.82">
+    <path d="M0,110 C80,145 145,195 215,255" stroke="#6E5748" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g transform="translate(155, 202) rotate(36) scale(0.8)">
+      <path d="M0,0 C-18,-32 -42,-48 -32,-62 C-16,-70 4,-42 0,0 Z" fill="url(#phuongPetal)" opacity="0.86"/>
+      <path d="M0,0 C24,-28 52,-38 56,-22 C54,-4 26,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.82"/>
+      <path d="M0,0 C30,14 48,40 34,52 C18,56 4,28 0,0 Z" fill="url(#phuongPetal)" opacity="0.78"/>
+      <path d="M0,0 C-12,34 -36,52 -48,40 C-50,24 -24,6 0,0 Z" fill="url(#phuongPetal)" opacity="0.82"/>
+      <path d="M0,0 C-36,4 -58,-12 -52,-28 C-38,-36 -14,-14 0,0 Z" fill="#F8D9A0" stroke="#D94538" stroke-width="1.1"/>
+      <circle cx="0" cy="0" r="4" fill="#F5C35A"/>
+    </g>
+    <!-- Floating petals -->
+    <ellipse cx="265" cy="315" rx="12" ry="6" fill="#E45746" opacity="0.45" transform="rotate(28 265 315)"/>
+    <ellipse cx="1410" cy="420" rx="10" ry="5" fill="#E45746" opacity="0.4" transform="rotate(-35 1410 420)"/>
+  </g>
+</svg>
