@@ -12,7 +12,12 @@ import {
 import { createSampleEvents, decodeFamilyShareCode } from '../core/events/engine';
 import type { CalendarEvent } from '../core/events/types';
 import type { PrayerHostProfile } from '../core/prayers/prayers';
-import { syncEventNotifications } from '../core/notifications';
+import {
+  registerNotificationTapListener,
+  sendTestNotification,
+  syncEventNotifications,
+  type NotificationSyncResult,
+} from '../core/notifications';
 import { usePortraitLock } from '../hooks/usePortraitLock';
 
 export type AppTab = 'today' | 'month' | 'events' | 'tools' | 'settings';
@@ -51,6 +56,8 @@ interface AppSettings {
   mondayFirst: boolean;
   largeText: boolean;
   showMonthlyArt: boolean;
+  notificationsEnabled: boolean;
+  reminderTime: string;
 }
 
 interface AppContextValue {
@@ -73,6 +80,9 @@ interface AppContextValue {
   settings: AppSettings;
   toggleTheme: () => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
+  notificationSync: NotificationSyncResult;
+  toggleNotifications: (enabled: boolean) => Promise<NotificationSyncResult>;
+  triggerTestNotification: () => Promise<{ ok: boolean; message: string }>;
   prayerHost: PrayerHostProfile;
   updatePrayerHost: (patch: Partial<PrayerHostProfile>) => void;
   eventModal: EventModalState;
@@ -132,6 +142,8 @@ function loadInitialSettings(): AppSettings {
         mondayFirst: parsed.mondayFirst ?? true,
         largeText: parsed.largeText ?? false,
         showMonthlyArt: parsed.showMonthlyArt ?? true,
+        notificationsEnabled: parsed.notificationsEnabled ?? true,
+        reminderTime: parsed.reminderTime ?? '08:00',
       };
     }
   } catch {
@@ -143,6 +155,8 @@ function loadInitialSettings(): AppSettings {
     mondayFirst: true,
     largeText: false,
     showMonthlyArt: true,
+    notificationsEnabled: true,
+    reminderTime: '08:00',
   };
 }
 
@@ -183,9 +197,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     isOpen: false,
     mode: 'daily',
   });
+  const [notificationSync, setNotificationSync] = useState<NotificationSyncResult>(() => ({
+    scheduled: 0,
+    permission: 'prompt',
+    platform: Capacitor.getPlatform() as 'android' | 'ios' | 'web',
+  }));
 
   // Lock screen orientation to portrait on mobile/touch devices
   usePortraitLock();
+
+  // Tapping a native mobile notification jumps directly to that event's date
+  useEffect(() => {
+    return registerNotificationTapListener((solar) => {
+      setSelectedDate(solar);
+      setActiveTab('today');
+    });
+  }, []);
 
   // Keep displayMonth synced whenever selectedDate changes
   useEffect(() => {
@@ -214,8 +241,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // Ignore
     }
-    void syncEventNotifications(events);
   }, [events]);
+
+  // Sync local push reminders whenever events or notification preferences change
+  useEffect(() => {
+    let cancelled = false;
+    void syncEventNotifications(events, {
+      enabled: settings.notificationsEnabled,
+      reminderTime: settings.reminderTime,
+      askPermission: Capacitor.isNativePlatform() && settings.notificationsEnabled,
+    }).then((res) => {
+      if (!cancelled) setNotificationSync(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [events, settings.notificationsEnabled, settings.reminderTime]);
 
   useEffect(() => {
     try {
@@ -414,6 +455,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const toggleNotifications = useCallback(
+    async (enabled: boolean): Promise<NotificationSyncResult> => {
+      setSettings((prev) => ({ ...prev, notificationsEnabled: enabled }));
+      const res = await syncEventNotifications(events, {
+        enabled,
+        reminderTime: settings.reminderTime,
+        askPermission: enabled,
+      });
+      setNotificationSync(res);
+      return res;
+    },
+    [events, settings.reminderTime]
+  );
+
+  const triggerTestNotification = useCallback(async () => {
+    const res = await sendTestNotification();
+    if (res.ok) {
+      const synced = await syncEventNotifications(events, {
+        enabled: settings.notificationsEnabled,
+        reminderTime: settings.reminderTime,
+        askPermission: false,
+      });
+      setNotificationSync(synced);
+    }
+    return res;
+  }, [events, settings.notificationsEnabled, settings.reminderTime]);
+
   const updatePrayerHost = useCallback((patch: Partial<PrayerHostProfile>) => {
     setPrayerHost((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -503,6 +571,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       settings,
       toggleTheme,
       updateSettings,
+      notificationSync,
+      toggleNotifications,
+      triggerTestNotification,
       prayerHost,
       updatePrayerHost,
       eventModal,
@@ -541,6 +612,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       settings,
       toggleTheme,
       updateSettings,
+      notificationSync,
+      toggleNotifications,
+      triggerTestNotification,
       prayerHost,
       updatePrayerHost,
       eventModal,

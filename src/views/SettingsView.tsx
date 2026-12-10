@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
+  Bell,
+  BellRing,
+  CheckCircle2,
+  Clock,
   Image as ImageIcon,
   Moon,
   Sun,
@@ -8,6 +12,16 @@ import {
 } from 'lucide-react';
 import { MONTHLY_THEMES } from '../core/themes/monthlyThemes';
 import { useApp } from '../context/AppContext';
+
+const REMINDER_TIME_OPTIONS = [
+  { value: '06:30', label: '06:30 sáng' },
+  { value: '07:00', label: '07:00 sáng' },
+  { value: '08:00', label: '08:00 sáng' },
+  { value: '09:00', label: '09:00 sáng' },
+  { value: '18:00', label: '18:00 chiều' },
+  { value: '20:00', label: '20:00 tối' },
+  { value: '21:00', label: '21:00 tối' },
+] as const;
 
 const ToggleSwitch: React.FC<{ checked: boolean; onChange: (next: boolean) => void; label: string }> = ({
   checked,
@@ -20,12 +34,14 @@ const ToggleSwitch: React.FC<{ checked: boolean; onChange: (next: boolean) => vo
     aria-checked={checked}
     aria-label={label}
     onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${checked ? 'bg-[var(--jade)]' : 'bg-black/12 dark:bg-white/15'
-      }`}
+    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+      checked ? 'bg-[var(--jade)]' : 'bg-black/12 dark:bg-white/15'
+    }`}
   >
     <span
-      className={`inline-block h-5.5 w-5.5 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
-        }`}
+      className={`inline-block h-5.5 w-5.5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+        checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
+      }`}
     />
   </button>
 );
@@ -37,9 +53,47 @@ export const SettingsView: React.FC = () => {
     setDisplayMonth,
     toggleTheme,
     updateSettings,
+    notificationSync,
+    toggleNotifications,
+    triggerTestNotification,
   } = useApp();
 
+  const [testNotice, setTestNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const platform = Capacitor.getPlatform();
+
+  const handleToggleNotify = async (next: boolean) => {
+    setTestNotice(null);
+    const res = await toggleNotifications(next);
+    if (next && res.permission === 'denied') {
+      setTestNotice({
+        ok: false,
+        text: 'Quyền thông báo đang bị tắt. Hãy vào Cài đặt của điện thoại để cấp quyền cho Lịch Việt Nam.',
+      });
+    } else if (next && res.permission === 'granted') {
+      setTestNotice({
+        ok: true,
+        text:
+          res.platform === 'web'
+            ? 'Đã bật thông báo trên trình duyệt.'
+            : `Đã lên lịch ${res.scheduled} thông báo nhắc sự kiện tự động.`,
+      });
+    }
+  };
+
+  const handleSendTest = async () => {
+    const res = await triggerTestNotification();
+    setTestNotice({ ok: res.ok, text: res.message });
+  };
+
+  const permissionSummary = !settings.notificationsEnabled
+    ? 'Đang tắt thông báo nhắc lịch'
+    : notificationSync.permission === 'granted'
+      ? notificationSync.platform === 'web'
+        ? 'Đã cấp quyền thông báo trình duyệt'
+        : `Đã lên lịch ${notificationSync.scheduled} thông báo sắp tới`
+      : notificationSync.permission === 'denied'
+        ? 'Chưa có quyền — cần bật trong Cài đặt máy'
+        : 'Chạm bật để cấp quyền thông báo trên thiết bị';
 
   return (
     <div className="animate-view mx-auto max-w-2xl space-y-6">
@@ -49,7 +103,7 @@ export const SettingsView: React.FC = () => {
             Cài đặt
           </h1>
           <p className="mt-0.5 text-xs text-[var(--ink-2)]">
-            Tùy chỉnh giao diện và hiển thị lịch
+            Tùy chỉnh giao diện, hiển thị lịch và thông báo nhắc sự kiện
           </p>
         </div>
         <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]">
@@ -57,7 +111,91 @@ export const SettingsView: React.FC = () => {
         </span>
       </div>
 
-      {/* Display & Calendar Preferences */}
+      {/* Group 1: Mobile Push / Local Notifications */}
+      <div>
+        <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
+          Thông báo nhắc sự kiện (Android / iOS)
+        </div>
+        <div className="ios-card divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <div className="flex items-center gap-3">
+              <Bell className="h-4 w-4 text-[var(--accent)]" />
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">
+                  Nhắc nhở Ngày Giỗ &amp; Sự kiện
+                </div>
+                <div className="text-xs text-[var(--ink-3)]">{permissionSummary}</div>
+              </div>
+            </div>
+            <ToggleSwitch
+              checked={settings.notificationsEnabled}
+              onChange={(val) => void handleToggleNotify(val)}
+              label="Bật thông báo nhắc sự kiện"
+            />
+          </div>
+
+          {settings.notificationsEnabled && (
+            <>
+              <div className="flex items-center justify-between gap-4 px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <Clock className="h-4 w-4 text-[var(--gold)]" />
+                  <div>
+                    <div className="text-sm font-medium text-[var(--ink)]">
+                      Giờ nhận thông báo
+                    </div>
+                    <div className="text-xs text-[var(--ink-3)]">
+                      Tự động nhắc trước số ngày đã chọn &amp; sáng đúng ngày diễn ra
+                    </div>
+                  </div>
+                </div>
+                <select
+                  aria-label="Giờ nhận thông báo"
+                  value={settings.reminderTime}
+                  onChange={(e) => updateSettings({ reminderTime: e.target.value })}
+                  className="rounded-xl bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--ink)] outline-none"
+                >
+                  {REMINDER_TIME_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-[var(--ink-2)]">
+                    Kiểm tra chuông &amp; biểu ngữ thông báo trên máy:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleSendTest()}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent)] transition hover:opacity-85 active:scale-95"
+                  >
+                    <BellRing className="h-3.5 w-3.5" />
+                    Gửi thông báo thử
+                  </button>
+                </div>
+
+                {testNotice && (
+                  <div
+                    className={`mt-3 flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ${
+                      testNotice.ok
+                        ? 'bg-[var(--jade-soft)] text-[var(--jade)]'
+                        : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    }`}
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{testNotice.text}</span>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Group 2: Display & Calendar Preferences */}
       <div>
         <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
           Giao diện &amp; Lịch
@@ -119,10 +257,11 @@ export const SettingsView: React.FC = () => {
                         key={m.month}
                         type="button"
                         onClick={() => setDisplayMonth(m.month)}
-                        className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition ${active
+                        className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition ${
+                          active
                             ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
                             : 'border-[var(--hairline)] hover:border-[var(--ink-3)]'
-                          }`}
+                        }`}
                       >
                         <div className="h-14 w-full overflow-hidden bg-[var(--surface-muted)]">
                           <img
@@ -133,8 +272,9 @@ export const SettingsView: React.FC = () => {
                         </div>
                         <div className="px-2.5 py-2">
                           <div
-                            className={`text-xs font-bold leading-tight ${active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
-                              }`}
+                            className={`text-xs font-bold leading-tight ${
+                              active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                            }`}
                           >
                             Tháng {m.month}
                           </div>
@@ -196,20 +336,22 @@ export const SettingsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updateSettings({ mondayFirst: true })}
-                className={`rounded-lg px-3 py-1 transition ${settings.mondayFirst
+                className={`rounded-lg px-3 py-1 transition ${
+                  settings.mondayFirst
                     ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                     : 'text-[var(--ink-2)]'
-                  }`}
+                }`}
               >
                 Thứ 2
               </button>
               <button
                 type="button"
                 onClick={() => updateSettings({ mondayFirst: false })}
-                className={`rounded-lg px-3 py-1 transition ${!settings.mondayFirst
+                className={`rounded-lg px-3 py-1 transition ${
+                  !settings.mondayFirst
                     ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                     : 'text-[var(--ink-2)]'
-                  }`}
+                }`}
               >
                 CN
               </button>
@@ -220,7 +362,7 @@ export const SettingsView: React.FC = () => {
 
       {/* Minimal Footer */}
       <div className="pb-2 text-center text-[11px] text-[var(--ink-3)]">
-        Lịch Việt Nam · Phiên bản 3.0 · Giờ Việt Nam (UTC+7) ·{' '}
+        Lịch Việt Nam · Phiên bản 3.0 · Chuẩn múi giờ Việt Nam (UTC+7) ·{' '}
         <span className="uppercase">{platform}</span>
       </div>
     </div>
