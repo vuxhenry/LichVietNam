@@ -394,6 +394,16 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Comfortable top & bottom breathing room on Mobile / Tablet (phones, iPad, Galaxy Tab) */
+.mobile-topbar-safe {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+  padding-bottom: 12px;
+}
+
+.mobile-dock-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;

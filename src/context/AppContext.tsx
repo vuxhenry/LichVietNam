@@ -232,8 +232,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     root.classList.toggle('dark', settings.theme === 'dark');
     root.classList.toggle('large-text', settings.largeText);
     if (Capacitor.isNativePlatform()) {
+      void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
       void StatusBar.setStyle({
         style: settings.theme === 'dark' ? Style.Dark : Style.Light,
+      }).catch(() => {});
+      void StatusBar.setBackgroundColor({
+        color: settings.theme === 'dark' ? '#0B0B0D' : '#F5F4F0',
       }).catch(() => {});
     }
   }, [settings]);

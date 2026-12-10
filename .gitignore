@@ -7,4 +7,9 @@ dist
 android/app/build
 android/.gradle
 android/local.properties
+android/keystore.properties
+android/app/*.keystore
+android/app/*.jks
+release/
+*.apk
 ios/App/Pods

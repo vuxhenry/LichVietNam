@@ -58,7 +58,7 @@ const AppShell: React.FC = () => {
       <MonthlyBackdrop />
 
       {/* Desktop / Landscape Tablet Sidebar (>= 1024px) */}
-      <aside className="sticky top-0 z-20 hidden h-screen h-dvh w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-[var(--hairline)] bg-[var(--surface)]/80 px-4 py-6 backdrop-blur-xl lg:flex">
+      <aside className="sticky top-0 z-20 hidden h-screen h-dvh w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-[var(--hairline)] bg-[var(--surface)]/80 px-4 pb-6 pt-[calc(env(safe-area-inset-top,0px)+28px)] backdrop-blur-xl lg:flex">
         <div>
           <div className="flex items-center justify-between px-2.5">
             <div className="flex items-center gap-3">
@@ -149,7 +149,7 @@ const AppShell: React.FC = () => {
       </aside>
 
       {/* Mobile & Portrait Tablet Ultra-Clean Frosted Top Bar (< 1024px) */}
-      <header className="pt-safe sticky top-0 z-30 flex items-center justify-between bg-[var(--canvas)]/85 px-4 py-3 backdrop-blur-xl sm:px-6 lg:hidden">
+      <header className="mobile-topbar-safe sticky top-0 z-30 flex items-center justify-between bg-[var(--canvas)]/88 px-4 backdrop-blur-xl sm:px-6 lg:hidden">
         <div className="flex items-center gap-2.5">
           <img src="/icons/icon.svg" alt="Lịch Việt" className="h-7 w-7 rounded-lg shadow-xs" />
           <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
@@ -199,7 +199,7 @@ const AppShell: React.FC = () => {
       </main>
 
       {/* Mobile & Portrait Tablet Floating Frosted Glass iOS Dock (< 1024px) */}
-      <div className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-3 lg:hidden">
+      <div className="mobile-dock-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 lg:hidden">
         <nav className="ios-glass pointer-events-auto mx-auto grid max-w-lg grid-cols-5 rounded-full px-2 py-1.5 shadow-lg">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
