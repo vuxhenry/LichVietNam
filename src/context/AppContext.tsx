@@ -13,6 +13,7 @@ import { createSampleEvents, decodeFamilyShareCode } from '../core/events/engine
 import type { CalendarEvent } from '../core/events/types';
 import type { PrayerHostProfile } from '../core/prayers/prayers';
 import { syncEventNotifications } from '../core/notifications';
+import { usePortraitLock } from '../hooks/usePortraitLock';
 
 export type AppTab = 'today' | 'month' | 'events' | 'tools' | 'settings';
 
@@ -182,6 +183,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     isOpen: false,
     mode: 'daily',
   });
+
+  // Lock screen orientation to portrait on mobile/touch devices
+  usePortraitLock();
 
   // Keep displayMonth synced whenever selectedDate changes
   useEffect(() => {

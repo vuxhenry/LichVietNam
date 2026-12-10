@@ -20,14 +20,12 @@ const ToggleSwitch: React.FC<{ checked: boolean; onChange: (next: boolean) => vo
     aria-checked={checked}
     aria-label={label}
     onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-      checked ? 'bg-[var(--jade)]' : 'bg-black/12 dark:bg-white/15'
-    }`}
+    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${checked ? 'bg-[var(--jade)]' : 'bg-black/12 dark:bg-white/15'
+      }`}
   >
     <span
-      className={`inline-block h-5.5 w-5.5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-        checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
-      }`}
+      className={`inline-block h-5.5 w-5.5 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
+        }`}
     />
   </button>
 );
@@ -121,11 +119,10 @@ export const SettingsView: React.FC = () => {
                         key={m.month}
                         type="button"
                         onClick={() => setDisplayMonth(m.month)}
-                        className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition ${
-                          active
+                        className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition ${active
                             ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
                             : 'border-[var(--hairline)] hover:border-[var(--ink-3)]'
-                        }`}
+                          }`}
                       >
                         <div className="h-14 w-full overflow-hidden bg-[var(--surface-muted)]">
                           <img
@@ -136,9 +133,8 @@ export const SettingsView: React.FC = () => {
                         </div>
                         <div className="px-2.5 py-2">
                           <div
-                            className={`text-xs font-bold leading-tight ${
-                              active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
-                            }`}
+                            className={`text-xs font-bold leading-tight ${active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                              }`}
                           >
                             Tháng {m.month}
                           </div>
@@ -200,22 +196,20 @@ export const SettingsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updateSettings({ mondayFirst: true })}
-                className={`rounded-lg px-3 py-1 transition ${
-                  settings.mondayFirst
+                className={`rounded-lg px-3 py-1 transition ${settings.mondayFirst
                     ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                     : 'text-[var(--ink-2)]'
-                }`}
+                  }`}
               >
                 Thứ 2
               </button>
               <button
                 type="button"
                 onClick={() => updateSettings({ mondayFirst: false })}
-                className={`rounded-lg px-3 py-1 transition ${
-                  !settings.mondayFirst
+                className={`rounded-lg px-3 py-1 transition ${!settings.mondayFirst
                     ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                     : 'text-[var(--ink-2)]'
-                }`}
+                  }`}
               >
                 CN
               </button>
@@ -226,7 +220,7 @@ export const SettingsView: React.FC = () => {
 
       {/* Minimal Footer */}
       <div className="pb-2 text-center text-[11px] text-[var(--ink-3)]">
-        Lịch Việt Nam · Phiên bản 3.0 · Chuẩn múi giờ Việt Nam (UTC+7) ·{' '}
+        Lịch Việt Nam · Phiên bản 3.0 · Giờ Việt Nam (UTC+7) ·{' '}
         <span className="uppercase">{platform}</span>
       </div>
     </div>
