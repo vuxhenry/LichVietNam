@@ -147,11 +147,10 @@ export const ToolsView: React.FC = () => {
               key={item.id}
               type="button"
               onClick={() => setSubTab(item.id)}
-              className={`rounded-xl px-2 py-2 text-xs font-semibold transition-all ${
-                active
+              className={`rounded-xl px-2 py-2 text-xs font-semibold transition-all ${active
                   ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                   : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-              }`}
+                }`}
             >
               {item.label}
             </button>
@@ -175,11 +174,10 @@ export const ToolsView: React.FC = () => {
                       key={p.id}
                       type="button"
                       onClick={() => setPurpose(p.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                        active
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${active
                           ? 'bg-[var(--accent)] text-white shadow-xs'
                           : 'bg-[var(--surface-muted)] text-[var(--ink-2)] hover:text-[var(--ink)]'
-                      }`}
+                        }`}
                     >
                       {p.shortLabel}
                     </button>
@@ -193,7 +191,7 @@ export const ToolsView: React.FC = () => {
               {/* Birth year */}
               <div>
                 <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
-                  2. Năm sinh gia chủ (tuỳ chọn)
+                  2. Năm sinh
                 </label>
                 <input
                   type="number"
@@ -226,11 +224,10 @@ export const ToolsView: React.FC = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => setRangeMode(opt.id)}
-                      className={`rounded-xl py-1.5 transition ${
-                        rangeMode === opt.id
+                      className={`rounded-xl py-1.5 transition ${rangeMode === opt.id
                           ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                           : 'text-[var(--ink-2)]'
-                      }`}
+                        }`}
                     >
                       {opt.label}
                     </button>
@@ -588,9 +585,8 @@ export const ToolsView: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] px-5 py-3.5 text-xs">
                 <div className="flex items-center gap-3 text-[var(--ink-2)]">
                   <span
-                    className={`font-semibold ${
-                      convertedDayInfo.isHoangDao ? 'text-[var(--jade)]' : 'text-[var(--ink-2)]'
-                    }`}
+                    className={`font-semibold ${convertedDayInfo.isHoangDao ? 'text-[var(--jade)]' : 'text-[var(--ink-2)]'
+                      }`}
                   >
                     {convertedDayInfo.isHoangDao ? '● Hoàng Đạo' : '● Hắc Đạo'} (
                     {convertedDayInfo.thanSat.name})
@@ -650,9 +646,8 @@ export const ToolsView: React.FC = () => {
                   key={`${entry.term.name}-${entry.jd}`}
                   type="button"
                   onClick={() => jumpToDate(entry.solar, 'today')}
-                  className={`flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition hover:bg-[var(--surface-muted)]/70 ${
-                    isNext ? 'bg-[var(--accent-soft)]/45' : ''
-                  }`}
+                  className={`flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition hover:bg-[var(--surface-muted)]/70 ${isNext ? 'bg-[var(--accent-soft)]/45' : ''
+                    }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
