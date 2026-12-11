@@ -21,6 +21,7 @@ import { PrayerReaderModal } from './components/PrayerReaderModal';
 import { FamilyQrModal } from './components/FamilyQrModal';
 import { SpotlightModal } from './components/SpotlightModal';
 import { ShareCardModal } from './components/ShareCardModal';
+import { UpdateModal } from './components/UpdateModal';
 import { MonthlyBackdrop } from './components/MonthlyBackdrop';
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -229,6 +230,7 @@ const AppShell: React.FC = () => {
       <FamilyQrModal />
       <SpotlightModal />
       <ShareCardModal />
+      <UpdateModal />
     </div>
   );
 };

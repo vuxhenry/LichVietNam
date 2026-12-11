@@ -19,6 +19,15 @@ import {
   syncEventNotifications,
   type NotificationSyncResult,
 } from '../core/notifications';
+import {
+  APP_VERSION,
+  canInstallUnknownApps,
+  checkForAppUpdate,
+  downloadAndInstallApk,
+  getInstalledAppVersion,
+  type DownloadProgressEvent,
+  type GithubReleaseInfo,
+} from '../core/updater';
 import { usePortraitLock } from '../hooks/usePortraitLock';
 
 export type AppTab = 'today' | 'month' | 'events' | 'tools' | 'settings';
@@ -51,6 +60,23 @@ export interface ShareCardModalState {
   yearsElapsed?: number;
 }
 
+export interface AppUpdateState {
+  phase:
+    | 'idle'
+    | 'checking'
+    | 'available'
+    | 'downloading'
+    | 'installing'
+    | 'permission_required'
+    | 'up_to_date'
+    | 'error';
+  currentVersion: string;
+  release: GithubReleaseInfo | null;
+  progress: DownloadProgressEvent | null;
+  message: string;
+  modalOpen: boolean;
+}
+
 interface AppSettings {
   theme: 'light' | 'dark';
   showHoangDaoDots: boolean;
@@ -59,6 +85,7 @@ interface AppSettings {
   showMonthlyArt: boolean;
   notificationsEnabled: boolean;
   reminderTime: string;
+  autoCheckUpdates: boolean;
 }
 
 interface AppContextValue {
@@ -85,6 +112,10 @@ interface AppContextValue {
   toggleNotifications: (enabled: boolean) => Promise<NotificationSyncResult>;
   triggerTestNotification: () => Promise<{ ok: boolean; message: string }>;
   openExactAlarmSettings: () => Promise<NotificationSyncResult>;
+  appUpdate: AppUpdateState;
+  checkForUpdates: (options?: { manual?: boolean; autoDownload?: boolean }) => Promise<void>;
+  startInstallUpdate: (releaseOverride?: GithubReleaseInfo) => Promise<void>;
+  closeUpdateModal: () => void;
   prayerHost: PrayerHostProfile;
   updatePrayerHost: (patch: Partial<PrayerHostProfile>) => void;
   eventModal: EventModalState;
@@ -146,6 +177,7 @@ function loadInitialSettings(): AppSettings {
         showMonthlyArt: parsed.showMonthlyArt ?? true,
         notificationsEnabled: parsed.notificationsEnabled ?? true,
         reminderTime: parsed.reminderTime ?? '08:00',
+        autoCheckUpdates: parsed.autoCheckUpdates ?? true,
       };
     }
   } catch {
@@ -159,6 +191,7 @@ function loadInitialSettings(): AppSettings {
     showMonthlyArt: true,
     notificationsEnabled: true,
     reminderTime: '08:00',
+    autoCheckUpdates: true,
   };
 }
 
@@ -205,6 +238,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     exactAlarm: 'unsupported',
     platform: Capacitor.getPlatform() as 'android' | 'ios' | 'web',
   }));
+  const [appUpdate, setAppUpdate] = useState<AppUpdateState>({
+    phase: 'idle',
+    currentVersion: APP_VERSION,
+    release: null,
+    progress: null,
+    message: '',
+    modalOpen: false,
+  });
+
+  // Load installed native app version once on mount
+  useEffect(() => {
+    void getInstalledAppVersion().then((ver) => {
+      setAppUpdate((prev) => ({ ...prev, currentVersion: ver }));
+    });
+  }, []);
 
   // Lock screen orientation to portrait on mobile/touch devices
   usePortraitLock();
@@ -508,6 +556,151 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return synced;
   }, [events, settings.notificationsEnabled, settings.reminderTime]);
 
+  const startInstallUpdate = useCallback(
+    async (releaseOverride?: GithubReleaseInfo) => {
+      const target = releaseOverride ?? appUpdate.release;
+      if (!target) return;
+
+      setAppUpdate((prev) => ({
+        ...prev,
+        release: target,
+        modalOpen: true,
+        phase: Capacitor.getPlatform() === 'android' ? 'downloading' : 'available',
+        progress: { percent: 0, downloadedBytes: 0, totalBytes: target.apkSize },
+        message: '',
+      }));
+
+      try {
+        const res = await downloadAndInstallApk(target, (progress) => {
+          setAppUpdate((prev) => ({
+            ...prev,
+            phase: 'downloading',
+            progress,
+          }));
+        });
+
+        setAppUpdate((prev) => ({
+          ...prev,
+          phase:
+            res.status === 'permission_required'
+              ? 'permission_required'
+              : res.status === 'installing'
+                ? 'installing'
+                : 'available',
+          message: res.message,
+        }));
+      } catch (err) {
+        setAppUpdate((prev) => ({
+          ...prev,
+          phase: 'error',
+          message:
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải bản cập nhật. Vui lòng thử lại sau.',
+        }));
+      }
+    },
+    [appUpdate.release]
+  );
+
+  const checkForUpdates = useCallback(
+    async (options?: { manual?: boolean; autoDownload?: boolean }) => {
+      const manual = options?.manual ?? false;
+      const autoDownload = options?.autoDownload ?? false;
+
+      setAppUpdate((prev) => ({
+        ...prev,
+        phase: 'checking',
+        message: manual ? 'Đang kiểm tra bản cập nhật mới trên GitHub...' : prev.message,
+      }));
+
+      const res = await checkForAppUpdate();
+
+      if (res.status === 'update_available' && res.release) {
+        setAppUpdate({
+          phase: 'available',
+          currentVersion: res.currentVersion,
+          release: res.release,
+          progress: null,
+          message: `Đã có phiên bản mới v${res.release.version}!`,
+          modalOpen: true,
+        });
+
+        // On Android, automatically download & launch installer when enabled on startup
+        if (autoDownload && Capacitor.getPlatform() === 'android' && res.release.apkUrl) {
+          void startInstallUpdate(res.release);
+        }
+        return;
+      }
+
+      if (res.status === 'up_to_date') {
+        setAppUpdate((prev) => ({
+          ...prev,
+          phase: 'up_to_date',
+          currentVersion: res.currentVersion,
+          release: res.release ?? prev.release,
+          message: `Bạn đang dùng phiên bản mới nhất (v${res.currentVersion}).`,
+        }));
+        return;
+      }
+
+      if (res.status === 'no_release') {
+        setAppUpdate((prev) => ({
+          ...prev,
+          phase: 'up_to_date',
+          currentVersion: res.currentVersion,
+          message: manual
+            ? `Đang dùng v${res.currentVersion} (chưa có bản phát hành mới hơn trên GitHub).`
+            : '',
+        }));
+        return;
+      }
+
+      setAppUpdate((prev) => ({
+        ...prev,
+        phase: manual ? 'error' : 'idle',
+        currentVersion: res.currentVersion,
+        message: manual ? res.errorMessage || 'Không thể kiểm tra cập nhật lúc này.' : '',
+      }));
+    },
+    [startInstallUpdate]
+  );
+
+  const closeUpdateModal = useCallback(() => {
+    setAppUpdate((prev) => ({ ...prev, modalOpen: false }));
+  }, []);
+
+  // Automatically check for new GitHub Release on app startup (and auto-download on Android)
+  useEffect(() => {
+    if (!settings.autoCheckUpdates) return;
+    const timer = setTimeout(() => {
+      void checkForUpdates({
+        manual: false,
+        autoDownload: Capacitor.getPlatform() === 'android',
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+    // Run once on startup
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-resume APK download & install when user returns from Android "Install Unknown Apps" settings
+  useEffect(() => {
+    if (appUpdate.phase !== 'permission_required' || !appUpdate.release) return;
+    const pendingRelease = appUpdate.release;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void canInstallUnknownApps().then((allowed) => {
+          if (allowed) {
+            void startInstallUpdate(pendingRelease);
+          }
+        });
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [appUpdate.phase, appUpdate.release, startInstallUpdate]);
+
   const updatePrayerHost = useCallback((patch: Partial<PrayerHostProfile>) => {
     setPrayerHost((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -601,6 +794,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleNotifications,
       triggerTestNotification,
       openExactAlarmSettings,
+      appUpdate,
+      checkForUpdates,
+      startInstallUpdate,
+      closeUpdateModal,
       prayerHost,
       updatePrayerHost,
       eventModal,
@@ -643,6 +840,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleNotifications,
       triggerTestNotification,
       openExactAlarmSettings,
+      appUpdate,
+      checkForUpdates,
+      startInstallUpdate,
+      closeUpdateModal,
       prayerHost,
       updatePrayerHost,
       eventModal,

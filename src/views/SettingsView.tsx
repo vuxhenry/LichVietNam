@@ -6,8 +6,10 @@ import {
   BellRing,
   CheckCircle2,
   Clock,
+  Download,
   Image as ImageIcon,
   Moon,
+  RefreshCw,
   Sun,
   Type,
 } from 'lucide-react';
@@ -50,6 +52,9 @@ export const SettingsView: React.FC = () => {
     toggleNotifications,
     triggerTestNotification,
     openExactAlarmSettings,
+    appUpdate,
+    checkForUpdates,
+    startInstallUpdate,
   } = useApp();
 
   const [testNotice, setTestNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -100,8 +105,8 @@ export const SettingsView: React.FC = () => {
             Tùy chỉnh giao diện, hiển thị lịch và thông báo nhắc sự kiện
           </p>
         </div>
-        <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]">
-          Version 3.0
+        <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[var(--accent)]">
+          v{appUpdate.currentVersion}
         </span>
       </div>
 
@@ -387,9 +392,74 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
+      {/* Group 3: App Auto-Update via GitHub Releases */}
+      <div>
+        <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
+          Cập nhật ứng dụng (GitHub Releases)
+        </div>
+        <div className="ios-card divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
+          <div className="flex items-center justify-between gap-4 px-5 py-4">
+            <div className="flex items-center gap-3">
+              <Download className="h-4 w-4 text-[var(--jade)]" />
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">
+                  Tự kiểm tra &amp; cập nhật khi khởi động
+                </div>
+                <div className="text-xs text-[var(--ink-3)]">
+                  Tự động tải và cài bản mới từ GitHub khi có phiên bản mới
+                </div>
+              </div>
+            </div>
+            <ToggleSwitch
+              checked={settings.autoCheckUpdates}
+              onChange={(val) => updateSettings({ autoCheckUpdates: val })}
+              label="Tự kiểm tra cập nhật khi khởi động"
+            />
+          </div>
+
+          <div className="space-y-3 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">
+                  Phiên bản hiện tại: v{appUpdate.currentVersion}
+                </div>
+                <div className="text-xs text-[var(--ink-3)]">
+                  {appUpdate.message || 'Kiểm tra bản phát hành mới nhất từ vuxhenry/LichVietNam'}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {appUpdate.phase === 'available' && appUpdate.release && (
+                  <button
+                    type="button"
+                    onClick={() => void startInstallUpdate(appUpdate.release!)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] active:scale-95"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Cập nhật v{appUpdate.release.version}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  disabled={appUpdate.phase === 'checking' || appUpdate.phase === 'downloading'}
+                  onClick={() => void checkForUpdates({ manual: true, autoDownload: false })}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:opacity-85 active:scale-95 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${appUpdate.phase === 'checking' ? 'animate-spin' : ''}`}
+                  />
+                  {appUpdate.phase === 'checking' ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Minimal Footer */}
       <div className="pb-2 text-center text-[11px] text-[var(--ink-3)]">
-        Lịch Việt Nam · Phiên bản 3.0 · Chuẩn múi giờ Việt Nam (UTC+7) ·{' '}
+        Lịch Việt Nam · Phiên bản {appUpdate.currentVersion} · Chuẩn múi giờ Việt Nam (UTC+7) ·{' '}
         <span className="uppercase">{platform}</span>
       </div>
     </div>
