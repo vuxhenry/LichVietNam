@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from 'react';
-import { Bell } from 'lucide-react';
 import { getDayInfo, getTodaySolar, shiftSolarDate } from '../core/lunar/calendar';
 import { getEventsForDay, getUpcomingOccurrences } from '../core/events/engine';
 import { getUpcomingHolidayCountdowns } from '../core/search/spotlight';
@@ -7,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { DailyCalendarCard } from '../components/DailyCalendarCard';
 import { WeekStrip } from '../components/WeekStrip';
 import { DayDetailSheet } from '../components/DayDetailSheet';
+import { CountdownHeroCard } from '../components/CountdownHeroCard';
 
 export const TodayView: React.FC = () => {
   const {
@@ -15,7 +15,6 @@ export const TodayView: React.FC = () => {
     events,
     settings,
     openDailyShareCard,
-    jumpToDate,
     triggerHaptic,
   } = useApp();
 
@@ -37,9 +36,9 @@ export const TodayView: React.FC = () => {
     });
   }, [dayInfo.dayOfWeek, selectedDate, settings.mondayFirst, today]);
 
-  const nearestUrgent = useMemo(() => {
-    const list = getUpcomingOccurrences(events, today, 14);
-    return list.find((item) => item.daysUntil <= Math.max(item.event.reminderDaysBefore, 7)) ?? null;
+  const nearestUpcoming = useMemo(() => {
+    const list = getUpcomingOccurrences(events, today, 30);
+    return list[0] ?? null;
   }, [events, today]);
 
   const nextTet = useMemo(
@@ -63,86 +62,73 @@ export const TodayView: React.FC = () => {
   }, [setSelectedDate, triggerHaptic]);
 
   return (
-    <div className="animate-view mx-auto max-w-2xl space-y-4">
-      {/* Top Minimal Status Row */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[var(--ink-2)]">
-          <span>Năm {dayInfo.yearCanChi.label}</span>
-          {nextTet && (
-            <>
-              <span className="text-[var(--ink-3)]">·</span>
+    <div className="animate-view mx-auto max-w-6xl">
+      {/* Master–Detail 2-Column Editorial Layout on Tablet/Desktop, Single-Column on Phone */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+        {/* Primary Column: Status Row + WeekStrip + Showpiece 3D Bloc Sheet */}
+        <div className="min-w-0 space-y-4 lg:col-span-7">
+          {/* Top Minimal Status Row */}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[var(--ink-2)]">
+              <span>Năm {dayInfo.yearCanChi.label}</span>
+              {nextTet && (
+                <>
+                  <span className="text-[var(--ink-3)]">·</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic();
+                      setSelectedDate(nextTet.solar);
+                    }}
+                    className="font-semibold text-[var(--festive)] transition hover:opacity-75"
+                  >
+                    {nextTet.title} (
+                    {nextTet.daysUntil === 0 ? 'Hôm nay' : `còn ${nextTet.daysUntil} ngày`})
+                  </button>
+                </>
+              )}
+            </div>
+
+            {!dayInfo.isToday && (
               <button
                 type="button"
-                onClick={() => {
-                  triggerHaptic();
-                  setSelectedDate(nextTet.solar);
-                }}
-                className="font-semibold text-[var(--accent)] transition hover:opacity-75"
+                onClick={goToday}
+                className="shrink-0 rounded-full bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent)] transition hover:opacity-85 active:scale-95"
               >
-                {nextTet.title} ({nextTet.daysUntil === 0 ? 'Hôm nay' : `còn ${nextTet.daysUntil} ngày`})
+                Về hôm nay
               </button>
-            </>
-          )}
+            )}
+          </div>
+
+          {/* Interactive 7-Day Week Strip */}
+          <WeekStrip
+            weekDays={weekDays}
+            selectedDate={selectedDate}
+            onSelectDate={(solar) => {
+              triggerHaptic();
+              setSelectedDate(solar);
+            }}
+          />
+
+          {/* Showpiece 3D Tear-Off Bloc Editorial Calendar Sheet */}
+          <DailyCalendarCard
+            dayInfo={dayInfo}
+            dayEvents={dayEvents}
+            onPrev={goPrev}
+            onNext={goNext}
+            onShare={() => openDailyShareCard(dayInfo)}
+          />
         </div>
 
-        {!dayInfo.isToday && (
-          <button
-            type="button"
-            onClick={goToday}
-            className="shrink-0 rounded-full bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent)] transition hover:opacity-85 active:scale-95"
-          >
-            Về hôm nay
-          </button>
-        )}
+        {/* Secondary Column: Nearest Event Countdown Hero + Detailed Day Info */}
+        <div className="min-w-0 space-y-4 lg:col-span-5">
+          {nearestUpcoming && (
+            <CountdownHeroCard occurrence={nearestUpcoming} today={today} compact />
+          )}
+
+          <DayDetailSheet dayInfo={dayInfo} />
+        </div>
       </div>
-
-      {/* Slim Upcoming Reminder Banner */}
-      {nearestUrgent && (
-        <button
-          type="button"
-          onClick={() => jumpToDate(nearestUrgent.solar, 'today')}
-          className="ios-card flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-left transition hover:opacity-90 active:scale-[0.99]"
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Bell className="h-3.5 w-3.5 shrink-0 text-[var(--gold)]" />
-            <span className="truncate text-xs font-semibold text-[var(--ink)]">
-              {nearestUrgent.event.title}
-            </span>
-            <span className="hidden text-xs text-[var(--ink-2)] sm:inline">
-              · {nearestUrgent.lunar.day}/{nearestUrgent.lunar.month} ÂL
-            </span>
-          </div>
-          <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
-            {nearestUrgent.daysUntil === 0
-              ? 'Hôm nay'
-              : nearestUrgent.daysUntil === 1
-                ? 'Ngày mai'
-                : `Còn ${nearestUrgent.daysUntil} ngày`}
-          </span>
-        </button>
-      )}
-
-      {/* Interactive 7-Day Week Strip */}
-      <WeekStrip
-        weekDays={weekDays}
-        selectedDate={selectedDate}
-        onSelectDate={(solar) => {
-          triggerHaptic();
-          setSelectedDate(solar);
-        }}
-      />
-
-      {/* Redesigned Showpiece 3D Tear-Off Calendar Sheet */}
-      <DailyCalendarCard
-        dayInfo={dayInfo}
-        dayEvents={dayEvents}
-        onPrev={goPrev}
-        onNext={goNext}
-        onShare={() => openDailyShareCard(dayInfo)}
-      />
-
-      {/* Grouped Day Details */}
-      <DayDetailSheet dayInfo={dayInfo} />
     </div>
   );
 };

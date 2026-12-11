@@ -21,6 +21,7 @@ import { getUpcomingOccurrences } from '../core/events/engine';
 import { exportIcsFile } from '../core/events/ics';
 import { EVENT_CATEGORIES, type EventCategory } from '../core/events/types';
 import { formatReminderTime } from '../core/notifications';
+import { CountdownHeroCard } from '../components/CountdownHeroCard';
 import { useApp } from '../context/AppContext';
 
 export const EventsView: React.FC = () => {
@@ -44,10 +45,14 @@ export const EventsView: React.FC = () => {
 
   const today = useMemo(() => getTodaySolar(), []);
 
-  const upcomingMap = useMemo(() => {
-    const list = getUpcomingOccurrences(events, today, 400);
-    return new Map(list.map((u) => [u.event.id, u]));
-  }, [events, today]);
+  const upcomingList = useMemo(() => getUpcomingOccurrences(events, today, 400), [events, today]);
+
+  const upcomingMap = useMemo(
+    () => new Map(upcomingList.map((u) => [u.event.id, u])),
+    [upcomingList]
+  );
+
+  const nearestEvent = upcomingList[0] ?? null;
 
   // Only show categories that actually have events (plus 'all')
   const populatedCategories = useMemo(
@@ -110,6 +115,9 @@ export const EventsView: React.FC = () => {
           Thêm mới
         </button>
       </div>
+
+      {/* v4.0 Nearest Event Countdown Hero Card */}
+      {nearestEvent && <CountdownHeroCard occurrence={nearestEvent} today={today} />}
 
       {/* Compact Family Share / Export Row */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

@@ -53,6 +53,11 @@ const AppShell: React.FC = () => {
     setActiveTab(tab);
   };
 
+  const activeTabIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.id === activeTab)
+  );
+
   return (
     <div className="relative flex min-h-screen min-h-dvh w-full max-w-full flex-col lg:flex-row">
       {/* Monthly Vietnamese Watercolor Backdrop */}
@@ -199,28 +204,40 @@ const AppShell: React.FC = () => {
         {activeTab === 'settings' && <SettingsView />}
       </main>
 
-      {/* Mobile & Portrait Tablet Floating Frosted Glass iOS Dock (< 1024px) */}
+      {/* Mobile & Portrait Tablet Liquid Glass Floating Dock with Sliding Active Pill (< 1024px) */}
       <div className="mobile-dock-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 lg:hidden">
-        <nav className="ios-glass pointer-events-auto mx-auto grid max-w-lg grid-cols-5 rounded-full px-2 py-1.5 shadow-lg">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10px] transition ${
-                  active
-                    ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                    : 'font-medium text-[var(--ink-3)]'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="ios-glass pointer-events-auto relative mx-auto max-w-lg rounded-full p-1.5">
+          {/* Smooth spring-sliding active pill */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 w-[calc((100%-12px)/5)] rounded-full bg-[var(--accent-soft)] shadow-2xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+          />
+          <div className="relative z-10 grid grid-cols-5">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10px] transition-all duration-200 active:scale-92 ${
+                    active
+                      ? 'font-semibold text-[var(--accent)]'
+                      : 'font-medium text-[var(--ink-3)] hover:text-[var(--ink-2)]'
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 transition-transform duration-200 ${
+                      active ? 'scale-110' : ''
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
       </div>
 

@@ -4,16 +4,19 @@ import {
   AlertTriangle,
   Bell,
   BellRing,
+  Check,
   CheckCircle2,
   Clock,
   Download,
   Image as ImageIcon,
   Moon,
+  Palette,
   RefreshCw,
   Sun,
   Type,
 } from 'lucide-react';
 import { MONTHLY_THEMES } from '../core/themes/monthlyThemes';
+import { COLOR_THEMES } from '../core/themes/colorThemes';
 import { useApp } from '../context/AppContext';
 
 const QUICK_DEFAULT_TIMES = ['07:00', '08:00', '18:00', '20:00'] as const;
@@ -29,14 +32,12 @@ const ToggleSwitch: React.FC<{ checked: boolean; onChange: (next: boolean) => vo
     aria-checked={checked}
     aria-label={label}
     onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-      checked ? 'bg-[var(--jade)]' : 'bg-black/12 dark:bg-white/15'
-    }`}
+    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${checked ? 'bg-[var(--jade)]' : 'bg-black/12 dark:bg-white/15'
+      }`}
   >
     <span
-      className={`inline-block h-5.5 w-5.5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-        checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
-      }`}
+      className={`inline-block h-5.5 w-5.5 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? 'translate-x-[22px]' : 'translate-x-[3px]'
+        }`}
     />
   </button>
 );
@@ -164,11 +165,10 @@ export const SettingsView: React.FC = () => {
                       key={t}
                       type="button"
                       onClick={() => updateSettings({ reminderTime: t })}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums transition ${
-                        settings.reminderTime === t
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums transition ${settings.reminderTime === t
                           ? 'bg-[var(--ink)] text-[var(--surface)]'
                           : 'bg-[var(--surface-muted)] text-[var(--ink-2)] hover:text-[var(--ink)]'
-                      }`}
+                        }`}
                     >
                       {t}
                     </button>
@@ -211,11 +211,10 @@ export const SettingsView: React.FC = () => {
 
                 {testNotice && (
                   <div
-                    className={`mt-3 flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ${
-                      testNotice.ok
+                    className={`mt-3 flex items-center gap-2 rounded-2xl px-3.5 py-2.5 text-xs font-medium ${testNotice.ok
                         ? 'bg-[var(--jade-soft)] text-[var(--jade)]'
                         : 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    }`}
+                      }`}
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>{testNotice.text}</span>
@@ -233,6 +232,64 @@ export const SettingsView: React.FC = () => {
           Giao diện &amp; Lịch
         </div>
         <div className="ios-card divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
+          {/* v4.0 Curated Vietnamese Color Theme Picker */}
+          <div className="space-y-3 px-5 py-4">
+            <div className="flex items-center gap-3">
+              <Palette className="h-4 w-4 text-[var(--accent)]" />
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">
+                  Bảng màu Di sản Việt (4 Chủ đề)
+                </div>
+                <div className="text-xs text-[var(--ink-3)]">
+                  Tùy chọn bảng màu mỹ thuật — tự động thích ứng cả chế độ Sáng &amp; Tối Sơn Mài
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {COLOR_THEMES.map((themeItem) => {
+                const active = settings.colorTheme === themeItem.id;
+                return (
+                  <button
+                    key={themeItem.id}
+                    type="button"
+                    onClick={() => updateSettings({ colorTheme: themeItem.id })}
+                    className={`flex items-center justify-between gap-3 rounded-2xl p-3 text-left transition active:scale-[0.98] ${
+                      active
+                        ? 'bg-[var(--accent-soft)] ring-1.5 ring-[var(--accent)]'
+                        : 'bg-[var(--surface-muted)]/60 ring-1 ring-[var(--hairline)] hover:bg-[var(--surface-muted)]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-xs font-bold text-[var(--ink)]">
+                          {themeItem.name}
+                        </span>
+                        {active && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                        )}
+                      </div>
+                      <div className="mt-0.5 line-clamp-1 text-[11px] text-[var(--ink-3)]">
+                        {themeItem.subtitle}
+                      </div>
+                    </div>
+
+                    {/* 4-dot palette preview */}
+                    <div className="flex shrink-0 items-center -space-x-1">
+                      {themeItem.swatches.map((hex, i) => (
+                        <span
+                          key={i}
+                          style={{ backgroundColor: hex }}
+                          className="h-4.5 w-4.5 rounded-full ring-2 ring-[var(--surface)]"
+                        />
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex items-center justify-between gap-4 px-5 py-4">
             <div className="flex items-center gap-3">
               {settings.theme === 'dark' ? (
@@ -289,11 +346,10 @@ export const SettingsView: React.FC = () => {
                         key={m.month}
                         type="button"
                         onClick={() => setDisplayMonth(m.month)}
-                        className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition ${
-                          active
+                        className={`group flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left transition ${active
                             ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
                             : 'border-[var(--hairline)] hover:border-[var(--ink-3)]'
-                        }`}
+                          }`}
                       >
                         <div className="h-14 w-full overflow-hidden bg-[var(--surface-muted)]">
                           <img
@@ -304,9 +360,8 @@ export const SettingsView: React.FC = () => {
                         </div>
                         <div className="px-2.5 py-2">
                           <div
-                            className={`text-xs font-bold leading-tight ${
-                              active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
-                            }`}
+                            className={`text-xs font-bold leading-tight ${active ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                              }`}
                           >
                             Tháng {m.month}
                           </div>
@@ -368,22 +423,20 @@ export const SettingsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updateSettings({ mondayFirst: true })}
-                className={`rounded-lg px-3 py-1 transition ${
-                  settings.mondayFirst
+                className={`rounded-lg px-3 py-1 transition ${settings.mondayFirst
                     ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                     : 'text-[var(--ink-2)]'
-                }`}
+                  }`}
               >
                 Thứ 2
               </button>
               <button
                 type="button"
                 onClick={() => updateSettings({ mondayFirst: false })}
-                className={`rounded-lg px-3 py-1 transition ${
-                  !settings.mondayFirst
+                className={`rounded-lg px-3 py-1 transition ${!settings.mondayFirst
                     ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                     : 'text-[var(--ink-2)]'
-                }`}
+                  }`}
               >
                 CN
               </button>
@@ -395,7 +448,7 @@ export const SettingsView: React.FC = () => {
       {/* Group 3: App Auto-Update via GitHub Releases */}
       <div>
         <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
-          Cập nhật ứng dụng (GitHub Releases)
+          Cập nhật ứng dụng
         </div>
         <div className="ios-card divide-y divide-[var(--hairline)] overflow-hidden rounded-3xl">
           <div className="flex items-center justify-between gap-4 px-5 py-4">
@@ -406,7 +459,7 @@ export const SettingsView: React.FC = () => {
                   Tự kiểm tra &amp; cập nhật khi khởi động
                 </div>
                 <div className="text-xs text-[var(--ink-3)]">
-                  Tự động tải và cài bản mới từ GitHub khi có phiên bản mới
+                  Tự động tải và cài bản mới khi có phiên bản mới
                 </div>
               </div>
             </div>

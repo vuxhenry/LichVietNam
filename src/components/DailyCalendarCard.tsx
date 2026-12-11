@@ -69,6 +69,17 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
 
   const liveHour = dayInfo.isToday ? dayInfo.allHours[currentChi] : null;
 
+  // Next upcoming Hoàng Đạo hour (when viewing Today)
+  const nextHoangDaoHour = dayInfo.isToday
+    ? (() => {
+        for (let step = 1; step <= 12; step++) {
+          const candidate = dayInfo.allHours[(currentChi + step) % 12];
+          if (candidate.isHoangDao) return candidate;
+        }
+        return null;
+      })()
+    : null;
+
   return (
     <div className="relative isolate pb-3">
       {/* Stacked Physical Paper Depth Layers — isolated strictly behind (z-0) so they never overlap during 3D flip */}
@@ -81,7 +92,7 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
         className="pointer-events-none absolute inset-x-3.5 bottom-1.5 z-0 h-6 rounded-b-[30px] border border-[var(--hairline)] bg-[var(--surface)]/90 shadow-xs"
       />
 
-      {/* Main Animated 3D Calendar Sheet (solid crisp paper surface avoids backdrop-filter + 3D GPU block artifacts) */}
+      {/* Main Animated 3D Bloc Editorial Calendar Sheet */}
       <article
         key={dayInfo.jd}
         {...swipeHandlers}
@@ -91,16 +102,16 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
             : flipDir === 'prev'
               ? 'animate-flip-prev'
               : ''
-        } relative z-10 overflow-hidden rounded-[32px] border border-[var(--hairline)] bg-[var(--surface)] shadow-[0_2px_8px_rgba(0,0,0,0.04),0_14px_32px_-14px_rgba(20,20,19,0.12)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4),0_16px_36px_-14px_rgba(0,0,0,0.65)]`}
+        } bloc-editorial-sheet relative z-10 overflow-hidden rounded-[32px] border border-[var(--hairline)] bg-[var(--surface)]`}
       >
-        {/* Top Tear-Off Binding Band */}
-        <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--hairline)] px-5 py-3.5 sm:px-8">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {/* Subtle decorative binding eyelet */}
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-[var(--accent)]/60 bg-[var(--canvas)]"
-            />
+        {/* Top Bloc Tear-Off Binding Band with Twin Brass/Vermilion Eyelets */}
+        <div className="relative flex items-center justify-between gap-2 border-b border-dashed border-[var(--hairline-gold)] px-5 py-3.5 sm:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            {/* Twin metallic bloc eyelets */}
+            <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full border-2 border-[var(--gold)] bg-[var(--canvas)] shadow-2xs" />
+              <span className="h-2.5 w-2.5 rounded-full border-2 border-[var(--accent)]/75 bg-[var(--canvas)] shadow-2xs" />
+            </div>
             <div className="min-w-0">
               <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-2)]">
                 Tháng {dayInfo.solar.month} · {dayInfo.solar.year}
@@ -111,10 +122,10 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Traditional Minimalist Seal Stamp (Ấn Triện) */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            {/* Traditional Double-Border Vietnamese Seal Stamp (Ấn Triện) */}
             {sealLabel && (
-              <span className="inline-flex items-center rounded-md border border-[var(--accent)]/55 bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[var(--accent)]">
+              <span className="seal-stamp inline-flex items-center rounded-md bg-[var(--festive-soft)] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[var(--festive)]">
                 {sealLabel}
               </span>
             )}
@@ -137,7 +148,7 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
             <span
               className={`text-sm font-semibold uppercase tracking-[0.14em] ${
-                isSunday || hasMajorHoliday ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                isSunday || hasMajorHoliday ? 'text-[var(--festive)]' : 'text-[var(--ink)]'
               }`}
             >
               {dayInfo.dayOfWeekLabel}
@@ -179,7 +190,7 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
               <div
                 className={`relative font-display text-[112px] font-bold leading-[0.9] tracking-tight tabular-nums sm:text-[142px] ${
                   isSunday || hasMajorHoliday
-                    ? 'day-numeral-3d-accent text-[var(--accent)]'
+                    ? 'day-numeral-3d-accent text-[var(--festive)]'
                     : 'day-numeral-3d text-[var(--ink)]'
                 }`}
               >
@@ -223,7 +234,7 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
                 </div>
                 <div
                   className={`mt-0.5 text-base font-bold tracking-tight sm:text-[17px] ${
-                    isSpecialLunar ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                    isSpecialLunar ? 'text-[var(--festive)]' : 'text-[var(--ink)]'
                   }`}
                 >
                   {dayInfo.lunar.day <= 10 ? `Mùng ${dayInfo.lunar.day}` : `Ngày ${dayInfo.lunar.day}`}{' '}
@@ -267,41 +278,91 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
             </div>
           </div>
 
-          {/* Live Current Vietnamese Hour Indicator (Only shown when viewing Today) */}
-          {liveHour && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--surface)] px-3.5 py-2 text-xs ring-1 ring-[var(--hairline)]">
+          {/* v4.0 Visual 12-Hour Auspicious Timeline (Giờ Hoàng Đạo trong ngày) */}
+          <div className="mt-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)]/80 px-3.5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span
-                    className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                      liveHour.isHoangDao ? 'bg-[var(--jade)]' : 'bg-[var(--gold)]'
-                    }`}
-                  />
-                  <span
-                    className={`relative inline-flex h-2 w-2 rounded-full ${
-                      liveHour.isHoangDao ? 'bg-[var(--jade)]' : 'bg-[var(--gold)]'
-                    }`}
-                  />
-                </span>
-                <Clock className="h-3.5 w-3.5 text-[var(--ink-3)]" />
+                {liveHour ? (
+                  <span className="relative flex h-2 w-2">
+                    <span
+                      className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
+                        liveHour.isHoangDao ? 'bg-[var(--jade)]' : 'bg-[var(--gold)]'
+                      }`}
+                    />
+                    <span
+                      className={`relative inline-flex h-2 w-2 rounded-full ${
+                        liveHour.isHoangDao ? 'bg-[var(--jade)]' : 'bg-[var(--gold)]'
+                      }`}
+                    />
+                  </span>
+                ) : (
+                  <Clock className="h-3.5 w-3.5 text-[var(--gold)]" />
+                )}
                 <span className="font-semibold text-[var(--ink)]">
-                  Hiện tại: {liveHour.name} ({liveHour.canChi})
+                  {liveHour
+                    ? `Hiện tại: ${liveHour.name} (${liveHour.range})`
+                    : 'Tiến trình 12 Canh Giờ'}
                 </span>
               </div>
+
               <div className="flex items-center gap-2">
-                <span className="tabular-nums text-[var(--ink-2)]">{liveHour.range}</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    liveHour.isHoangDao
-                      ? 'bg-[var(--jade-soft)] text-[var(--jade)]'
-                      : 'bg-[var(--surface-muted)] text-[var(--ink-2)]'
-                  }`}
-                >
-                  {liveHour.isHoangDao ? 'Hoàng Đạo' : 'Hắc Đạo'}
-                </span>
+                {liveHour && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      liveHour.isHoangDao
+                        ? 'bg-[var(--jade-soft)] text-[var(--jade)]'
+                        : 'bg-[var(--surface-muted)] text-[var(--ink-2)]'
+                    }`}
+                  >
+                    {liveHour.isHoangDao ? 'Hoàng Đạo' : 'Hắc Đạo'}
+                  </span>
+                )}
+                {nextHoangDaoHour && (
+                  <span className="text-[11px] font-medium text-[var(--ink-3)]">
+                    Giờ tốt tới: <strong className="text-[var(--jade)]">{nextHoangDaoHour.name.replace('Giờ ', '')}</strong> ({nextHoangDaoHour.range.split('–')[0]})
+                  </span>
+                )}
               </div>
             </div>
-          )}
+
+            {/* 12-segment timeline bar */}
+            <div className="mt-2.5 grid grid-cols-12 gap-1" aria-label="Tiến trình 12 canh giờ">
+              {dayInfo.allHours.map((h) => {
+                const isNow = dayInfo.isToday && h.chiIndex === currentChi;
+                const shortName = h.name.replace('Giờ ', '');
+                return (
+                  <div
+                    key={h.chiIndex}
+                    title={`${h.name} (${h.canChi}) · ${h.range} · ${h.isHoangDao ? 'Hoàng Đạo' : 'Hắc Đạo'}`}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <div
+                      className={`h-2 w-full rounded-full transition-all ${
+                        h.isHoangDao
+                          ? 'bg-[var(--jade)]'
+                          : 'bg-[var(--surface-muted)]'
+                      } ${
+                        isNow
+                          ? 'scale-y-125 ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--surface)]'
+                          : ''
+                      }`}
+                    />
+                    <span
+                      className={`text-[9px] leading-none ${
+                        isNow
+                          ? 'font-bold text-[var(--accent)]'
+                          : h.isHoangDao
+                            ? 'font-semibold text-[var(--jade)]'
+                            : 'text-[var(--ink-3)]'
+                      }`}
+                    >
+                      {shortName}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Poetic Vietnamese Proverb Footer */}
           <div className="mt-5 text-center">

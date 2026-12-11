@@ -9,50 +9,206 @@
 }
 
 @layer base {
-  :root {
-    --canvas: #f5f4f0;
-    --surface: #ffffff;
-    --surface-muted: #eeede7;
-    --hairline: rgba(20, 20, 19, 0.09);
-    --ink: #111110;
-    --ink-2: #3d3c38;
-    --ink-3: #595853;
-    --accent: #be2626;
-    --accent-hover: #a11e1e;
-    --accent-soft: rgba(190, 38, 38, 0.11);
-    --jade: #146342;
-    --jade-soft: rgba(20, 99, 66, 0.12);
-    --gold: #8c5910;
-    --gold-soft: rgba(140, 89, 16, 0.12);
+  /* =====================================================================
+     Theme 1 (Default): Sơn Mài Đỏ Son & Giấy Dó (Heritage Vermilion)
+     ===================================================================== */
+  :root,
+  [data-color-theme="son_mai"] {
+    --canvas: #f7f3ec;
+    --surface: #fffdf9;
+    --surface-muted: #efe9df;
+    --hairline: rgba(38, 28, 18, 0.1);
+    --hairline-gold: rgba(166, 110, 20, 0.24);
+    --ink: #171412;
+    --ink-2: #413b35;
+    --ink-3: #615951;
+    --accent: #b91c1c;
+    --accent-hover: #991616;
+    --accent-soft: rgba(185, 28, 28, 0.11);
+    --festive: #b91c1c;
+    --festive-soft: rgba(185, 28, 28, 0.11);
+    --jade: #0f6e4a;
+    --jade-soft: rgba(15, 110, 74, 0.12);
+    --gold: #9a6410;
+    --gold-soft: rgba(154, 100, 16, 0.13);
+    --card-bg: rgba(255, 253, 249, 0.93);
+    --glass-bg: rgba(255, 253, 249, 0.84);
   }
 
-  .dark {
-    --canvas: #0b0b0d;
-    --surface: #161619;
-    --surface-muted: #222227;
-    --hairline: rgba(255, 255, 255, 0.1);
-    --ink: #f8f8fa;
-    --ink-2: #cbc9d2;
-    --ink-3: #a2a1ac;
-    --accent: #f05257;
-    --accent-hover: #f76569;
-    --accent-soft: rgba(240, 82, 87, 0.18);
+  .dark,
+  .dark[data-color-theme="son_mai"] {
+    --canvas: #0f0d0c;
+    --surface: #1a1614;
+    --surface-muted: #26201d;
+    --hairline: rgba(245, 232, 210, 0.11);
+    --hairline-gold: rgba(234, 179, 75, 0.24);
+    --ink: #f6f1e8;
+    --ink-2: #cfc7bc;
+    --ink-3: #a49a8e;
+    --accent: #f25c54;
+    --accent-hover: #f77069;
+    --accent-soft: rgba(242, 92, 84, 0.18);
+    --festive: #f25c54;
+    --festive-soft: rgba(242, 92, 84, 0.18);
+    --jade: #34d399;
+    --jade-soft: rgba(52, 211, 153, 0.16);
+    --gold: #eab34b;
+    --gold-soft: rgba(234, 179, 75, 0.17);
+    --card-bg: rgba(26, 22, 20, 0.91);
+    --glass-bg: rgba(28, 23, 21, 0.84);
+  }
+
+  /* =====================================================================
+     Theme 2: Ngọc Bích Cố Đô (Jade & Porcelain)
+     ===================================================================== */
+  [data-color-theme="ngoc_bich"] {
+    --canvas: #f2f7f5;
+    --surface: #fcfffe;
+    --surface-muted: #e5efea;
+    --hairline: rgba(15, 58, 44, 0.1);
+    --hairline-gold: rgba(166, 117, 38, 0.24);
+    --ink: #10201a;
+    --ink-2: #314b42;
+    --ink-3: #516b62;
+    --accent: #0f6b54;
+    --accent-hover: #0b5744;
+    --accent-soft: rgba(15, 107, 84, 0.12);
+    --festive: #b91c1c;
+    --festive-soft: rgba(185, 28, 28, 0.11);
+    --jade: #0f6b54;
+    --jade-soft: rgba(15, 107, 84, 0.13);
+    --gold: #9a6918;
+    --gold-soft: rgba(154, 105, 24, 0.13);
+    --card-bg: rgba(252, 255, 254, 0.93);
+    --glass-bg: rgba(250, 254, 252, 0.84);
+  }
+
+  .dark[data-color-theme="ngoc_bich"] {
+    --canvas: #0b1210;
+    --surface: #121d1a;
+    --surface-muted: #1b2b26;
+    --hairline: rgba(190, 240, 220, 0.11);
+    --hairline-gold: rgba(234, 179, 75, 0.22);
+    --ink: #eff7f4;
+    --ink-2: #c2d6cf;
+    --ink-3: #90aba2;
+    --accent: #2dd4a0;
+    --accent-hover: #4be0b2;
+    --accent-soft: rgba(45, 212, 160, 0.18);
+    --festive: #f25c54;
+    --festive-soft: rgba(242, 92, 84, 0.18);
+    --jade: #34d399;
+    --jade-soft: rgba(52, 211, 153, 0.17);
+    --gold: #eab34b;
+    --gold-soft: rgba(234, 179, 75, 0.16);
+    --card-bg: rgba(18, 29, 26, 0.91);
+    --glass-bg: rgba(18, 30, 27, 0.85);
+  }
+
+  /* =====================================================================
+     Theme 3: Lam Chàm Gốm Chu Đậu (Indigo Ceramic)
+     ===================================================================== */
+  [data-color-theme="lam_cham"] {
+    --canvas: #f2f5fa;
+    --surface: #fcfdfe;
+    --surface-muted: #e6ecf5;
+    --hairline: rgba(24, 46, 82, 0.1);
+    --hairline-gold: rgba(173, 123, 20, 0.24);
+    --ink: #111b2b;
+    --ink-2: #35455e;
+    --ink-3: #556680;
+    --accent: #1e3a63;
+    --accent-hover: #152b4b;
+    --accent-soft: rgba(30, 58, 99, 0.11);
+    --festive: #be2626;
+    --festive-soft: rgba(190, 38, 38, 0.11);
+    --jade: #0f6e52;
+    --jade-soft: rgba(15, 110, 82, 0.12);
+    --gold: #9f6f10;
+    --gold-soft: rgba(159, 111, 16, 0.13);
+    --card-bg: rgba(252, 253, 254, 0.93);
+    --glass-bg: rgba(250, 252, 255, 0.84);
+  }
+
+  .dark[data-color-theme="lam_cham"] {
+    --canvas: #0b0f17;
+    --surface: #131a26;
+    --surface-muted: #1d2738;
+    --hairline: rgba(195, 218, 255, 0.11);
+    --hairline-gold: rgba(240, 182, 73, 0.22);
+    --ink: #f1f5fc;
+    --ink-2: #c5d0e3;
+    --ink-3: #92a2bd;
+    --accent: #60a5fa;
+    --accent-hover: #7bb5fc;
+    --accent-soft: rgba(96, 165, 250, 0.18);
+    --festive: #f46666;
+    --festive-soft: rgba(244, 102, 102, 0.18);
     --jade: #34d399;
     --jade-soft: rgba(52, 211, 153, 0.16);
     --gold: #f0b649;
     --gold-soft: rgba(240, 182, 73, 0.16);
+    --card-bg: rgba(19, 26, 38, 0.91);
+    --glass-bg: rgba(20, 27, 40, 0.85);
+  }
+
+  /* =====================================================================
+     Theme 4: Trầm Hương & Giấy Cổ (Sandalwood Editorial)
+     ===================================================================== */
+  [data-color-theme="tram_huong"] {
+    --canvas: #f5efe4;
+    --surface: #fdfbf6;
+    --surface-muted: #ebe2d2;
+    --hairline: rgba(74, 48, 28, 0.11);
+    --hairline-gold: rgba(168, 107, 18, 0.28);
+    --ink: #221812;
+    --ink-2: #4c3b2f;
+    --ink-3: #6e5a4b;
+    --accent: #7a4222;
+    --accent-hover: #603218;
+    --accent-soft: rgba(122, 66, 34, 0.12);
+    --festive: #a93226;
+    --festive-soft: rgba(169, 50, 38, 0.12);
+    --jade: #176b4c;
+    --jade-soft: rgba(23, 107, 76, 0.12);
+    --gold: #9a600e;
+    --gold-soft: rgba(154, 96, 14, 0.14);
+    --card-bg: rgba(253, 251, 246, 0.93);
+    --glass-bg: rgba(252, 248, 240, 0.85);
+  }
+
+  .dark[data-color-theme="tram_huong"] {
+    --canvas: #120e0b;
+    --surface: #1d1713;
+    --surface-muted: #2a211b;
+    --hairline: rgba(240, 212, 178, 0.12);
+    --hairline-gold: rgba(240, 192, 102, 0.25);
+    --ink: #f7efe5;
+    --ink-2: #d6c5b3;
+    --ink-3: #ab9884;
+    --accent: #e59a45;
+    --accent-hover: #f0ab5b;
+    --accent-soft: rgba(229, 154, 69, 0.19);
+    --festive: #f06a5b;
+    --festive-soft: rgba(240, 106, 91, 0.18);
+    --jade: #34d399;
+    --jade-soft: rgba(52, 211, 153, 0.16);
+    --gold: #f0c066;
+    --gold-soft: rgba(240, 192, 102, 0.17);
+    --card-bg: rgba(29, 23, 19, 0.92);
+    --glass-bg: rgba(31, 24, 20, 0.86);
   }
 
   /* v3.0 Large Text & High Contrast Mode for Parents / Seniors */
   html.large-text {
     font-size: 18.5px;
-    --ink-2: #292825;
-    --ink-3: #43423e;
+    --ink-2: #292522;
+    --ink-3: #46403a;
   }
 
   html.dark.large-text {
-    --ink-2: #e4e4ea;
-    --ink-3: #c1c1ca;
+    --ink-2: #ece6de;
+    --ink-3: #c7bfb4;
   }
 
   html,
@@ -60,6 +216,7 @@
     background-color: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
+    transition: background-color 260ms ease, color 260ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: none;
@@ -69,35 +226,71 @@
   }
 }
 
-/* iOS-grade elevated frosted card with crisp text contrast */
+/* v4.0 Tactile Specular Glass Card with top light catch & warm depth */
 .ios-card {
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: saturate(160%) blur(18px);
-  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  background-color: var(--card-bg);
+  backdrop-filter: saturate(165%) blur(20px);
+  -webkit-backdrop-filter: saturate(165%) blur(20px);
   border: 1px solid var(--hairline);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.03),
-    0 8px 24px -12px rgba(20, 20, 19, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(24, 18, 12, 0.04),
+    0 10px 28px -14px rgba(24, 18, 12, 0.1);
 }
 
 .dark .ios-card {
-  background-color: rgba(22, 22, 25, 0.9);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 12px 32px -12px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.075),
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    0 14px 36px -14px rgba(0, 0, 0, 0.72);
 }
 
-/* Frosted glass dock & bars */
+/* v4.0 Liquid Glass Floating Dock & Bars */
 .ios-glass {
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border: 1px solid rgba(20, 20, 19, 0.07);
+  background-color: var(--glass-bg);
+  backdrop-filter: saturate(190%) blur(26px);
+  -webkit-backdrop-filter: saturate(190%) blur(26px);
+  border: 1px solid var(--hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 12px 32px -10px rgba(20, 16, 12, 0.18);
 }
 
 .dark .ios-glass {
-  background-color: rgba(24, 24, 28, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 14px 36px -10px rgba(0, 0, 0, 0.75);
+}
+
+/* v4.0 Bloc Editorial Calendar Double Frame & Seal Stamp */
+.bloc-editorial-sheet {
+  box-shadow:
+    inset 0 0 0 1px var(--hairline-gold),
+    0 2px 8px rgba(24, 18, 12, 0.05),
+    0 18px 40px -16px rgba(24, 18, 12, 0.14);
+}
+
+.dark .bloc-editorial-sheet {
+  box-shadow:
+    inset 0 0 0 1px var(--hairline-gold),
+    0 2px 10px rgba(0, 0, 0, 0.45),
+    0 20px 44px -16px rgba(0, 0, 0, 0.78);
+}
+
+@keyframes sealShimmer {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 14px 1px rgba(185, 28, 28, 0.24);
+  }
+}
+
+.seal-stamp {
+  border: 1.5px solid color-mix(in srgb, var(--festive) 65%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--festive) 26%, transparent);
+  outline-offset: 2px;
+  animation: sealShimmer 4.5s ease-in-out infinite;
 }
 
 /* Segmented control track */

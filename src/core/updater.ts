@@ -8,7 +8,7 @@
 
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
-export const APP_VERSION = '3.2.0';
+export const APP_VERSION = '4.0.0';
 export const GITHUB_REPO = 'vuxhenry/LichVietNam';
 export const GITHUB_LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 export const GITHUB_RELEASES_PAGE = `https://github.com/${GITHUB_REPO}/releases`;

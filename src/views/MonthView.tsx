@@ -205,12 +205,14 @@ export const MonthView: React.FC = () => {
                     <div
                       className={`relative flex h-9 w-9 items-center justify-center rounded-full text-[15px] tabular-nums transition-all sm:h-10 sm:w-10 sm:text-base ${
                         isSelected
-                          ? 'bg-[var(--accent)] font-semibold text-white shadow-sm'
+                          ? 'bg-[var(--accent)] font-semibold text-white shadow-md scale-[1.04]'
                           : info.isToday
-                            ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                            : isSun
-                              ? 'font-medium text-[var(--accent)] group-hover:bg-[var(--surface-muted)]'
-                              : 'font-medium text-[var(--ink)] group-hover:bg-[var(--surface-muted)]'
+                            ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)] ring-1 ring-[var(--accent)]/35'
+                            : isSun || hasHoliday
+                              ? 'font-medium text-[var(--festive)] group-hover:bg-[var(--surface-muted)]'
+                              : matches.length > 0
+                                ? 'font-semibold text-[var(--ink)] ring-1 ring-[var(--gold)]/35 bg-[var(--gold-soft)]/45 group-hover:bg-[var(--gold-soft)]'
+                                : 'font-medium text-[var(--ink)] group-hover:bg-[var(--surface-muted)]'
                       }`}
                     >
                       {info.solar.day}
@@ -230,7 +232,7 @@ export const MonthView: React.FC = () => {
                         isSelected
                           ? 'font-semibold text-[var(--accent)]'
                           : isSpecialLunar
-                            ? 'font-semibold text-[var(--gold)]'
+                            ? 'font-bold text-[var(--festive)]'
                             : 'text-[var(--ink-3)]'
                       }`}
                     >
@@ -239,13 +241,13 @@ export const MonthView: React.FC = () => {
 
                     <div className="mt-1 flex h-1.5 items-center justify-center gap-0.5">
                       {hasHoliday && (
-                        <span className="h-1 w-1 rounded-full bg-[var(--accent)]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--festive)]" />
                       )}
                       {matches.slice(0, 3).map(({ event }) => (
                         <span
                           key={event.id}
                           style={{ backgroundColor: EVENT_CATEGORIES[event.category].dotColor }}
-                          className="h-1 w-1 rounded-full"
+                          className="h-1.5 w-1.5 rounded-full"
                         />
                       ))}
                     </div>
@@ -262,12 +264,12 @@ export const MonthView: React.FC = () => {
                 </span>
               )}
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                Ngày Lễ
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--festive)]" />
+                Mùng 1 · Rằm · Lễ
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" />
-                Ngày Giỗ · Mùng 1 &amp; Rằm
+                Ngày Giỗ &amp; Sự kiện
               </span>
             </div>
             </div>

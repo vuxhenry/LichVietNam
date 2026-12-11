@@ -28,6 +28,7 @@ import {
   type DownloadProgressEvent,
   type GithubReleaseInfo,
 } from '../core/updater';
+import { getColorThemeMeta, type ColorThemeId } from '../core/themes/colorThemes';
 import { usePortraitLock } from '../hooks/usePortraitLock';
 
 export type AppTab = 'today' | 'month' | 'events' | 'tools' | 'settings';
@@ -79,6 +80,7 @@ export interface AppUpdateState {
 
 interface AppSettings {
   theme: 'light' | 'dark';
+  colorTheme: ColorThemeId;
   showHoangDaoDots: boolean;
   mondayFirst: boolean;
   largeText: boolean;
@@ -169,8 +171,14 @@ function loadInitialSettings(): AppSettings {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AppSettings>;
+      const validThemes: ColorThemeId[] = ['son_mai', 'ngoc_bich', 'lam_cham', 'tram_huong'];
+      const colorTheme: ColorThemeId =
+        parsed.colorTheme && validThemes.includes(parsed.colorTheme)
+          ? parsed.colorTheme
+          : 'son_mai';
       return {
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        colorTheme,
         showHoangDaoDots: parsed.showHoangDaoDots ?? true,
         mondayFirst: parsed.mondayFirst ?? true,
         largeText: parsed.largeText ?? false,
@@ -185,6 +193,7 @@ function loadInitialSettings(): AppSettings {
   }
   return {
     theme: 'light',
+    colorTheme: 'son_mai',
     showHoangDaoDots: true,
     mondayFirst: true,
     largeText: false,
@@ -339,13 +348,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const root = document.documentElement;
     root.classList.toggle('dark', settings.theme === 'dark');
     root.classList.toggle('large-text', settings.largeText);
+    root.setAttribute('data-color-theme', settings.colorTheme);
     if (Capacitor.isNativePlatform()) {
+      const palette = getColorThemeMeta(settings.colorTheme);
       void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
       void StatusBar.setStyle({
         style: settings.theme === 'dark' ? Style.Dark : Style.Light,
       }).catch(() => {});
       void StatusBar.setBackgroundColor({
-        color: settings.theme === 'dark' ? '#0B0B0D' : '#F5F4F0',
+        color: settings.theme === 'dark' ? palette.statusBarDark : palette.statusBarLight,
       }).catch(() => {});
     }
   }, [settings]);
