@@ -21,6 +21,8 @@ export interface CalendarEvent {
   isLeapMonth?: boolean;
   recurrence: EventRecurrence;
   reminderDaysBefore: number;
+  reminderTime?: string; // Exact reminder time "HH:mm" (defaults to app settings.reminderTime)
+  reminderDailyUntilEvent?: boolean; // Remind daily from reminderDaysBefore days prior until event day
   note: string;
   // v2.0 Family & Ngày Giỗ enhancements
   honoreeName?: string;     // Họ tên người quá cố / người được mừng

@@ -84,4 +84,18 @@ describe('Vietnamese Lunar Calendar Engine (UTC+7)', () => {
     expect(hdDays.length).toBeGreaterThanOrEqual(12);
     expect(hdDays.length).toBeLessThanOrEqual(18);
   });
+
+  it('formats Vietnamese lunar month names clearly for months 1, 11, and 12', () => {
+    const tet = getDayInfo(17, 2, 2026);
+    expect(tet.lunar.month).toBe(1);
+    expect(tet.lunarMonthName).toBe('Tháng 1 (Giêng)');
+
+    const month11 = getDayInfo(11, 12, 2026);
+    expect(month11.lunar).toMatchObject({ day: 3, month: 11, year: 2026 });
+    expect(month11.lunarMonthName).toBe('Tháng 11');
+
+    const month12 = getDayInfo(8, 1, 2027);
+    expect(month12.lunar).toMatchObject({ day: 1, month: 12, year: 2026 });
+    expect(month12.lunarMonthName).toBe('Tháng 12 (Chạp)');
+  });
 });

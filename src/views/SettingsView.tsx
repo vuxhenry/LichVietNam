@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
+  AlertTriangle,
   Bell,
   BellRing,
   CheckCircle2,
@@ -13,15 +14,7 @@ import {
 import { MONTHLY_THEMES } from '../core/themes/monthlyThemes';
 import { useApp } from '../context/AppContext';
 
-const REMINDER_TIME_OPTIONS = [
-  { value: '06:30', label: '06:30 sáng' },
-  { value: '07:00', label: '07:00 sáng' },
-  { value: '08:00', label: '08:00 sáng' },
-  { value: '09:00', label: '09:00 sáng' },
-  { value: '18:00', label: '18:00 chiều' },
-  { value: '20:00', label: '20:00 tối' },
-  { value: '21:00', label: '21:00 tối' },
-] as const;
+const QUICK_DEFAULT_TIMES = ['07:00', '08:00', '18:00', '20:00'] as const;
 
 const ToggleSwitch: React.FC<{ checked: boolean; onChange: (next: boolean) => void; label: string }> = ({
   checked,
@@ -56,6 +49,7 @@ export const SettingsView: React.FC = () => {
     notificationSync,
     toggleNotifications,
     triggerTestNotification,
+    openExactAlarmSettings,
   } = useApp();
 
   const [testNotice, setTestNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -136,31 +130,64 @@ export const SettingsView: React.FC = () => {
 
           {settings.notificationsEnabled && (
             <>
-              <div className="flex items-center justify-between gap-4 px-5 py-4">
-                <div className="flex items-center gap-3">
-                  <Clock className="h-4 w-4 text-[var(--gold)]" />
-                  <div>
-                    <div className="text-sm font-medium text-[var(--ink)]">
-                      Giờ nhận thông báo
-                    </div>
-                    <div className="text-xs text-[var(--ink-3)]">
-                      Tự động nhắc trước số ngày đã chọn &amp; sáng đúng ngày diễn ra
+              <div className="space-y-3 px-5 py-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <Clock className="h-4 w-4 text-[var(--gold)]" />
+                    <div>
+                      <div className="text-sm font-medium text-[var(--ink)]">
+                        Giờ nhận thông báo mặc định
+                      </div>
+                      <div className="text-xs text-[var(--ink-3)]">
+                        Dùng cho sự kiện không đặt giờ riêng (mỗi sự kiện có thể đặt giờ &amp; nhắc hằng ngày riêng)
+                      </div>
                     </div>
                   </div>
+                  <input
+                    type="time"
+                    aria-label="Giờ nhận thông báo mặc định"
+                    value={settings.reminderTime}
+                    onChange={(e) =>
+                      updateSettings({ reminderTime: e.target.value || '08:00' })
+                    }
+                    className="shrink-0 rounded-xl bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold tabular-nums text-[var(--ink)] outline-none"
+                  />
                 </div>
-                <select
-                  aria-label="Giờ nhận thông báo"
-                  value={settings.reminderTime}
-                  onChange={(e) => updateSettings({ reminderTime: e.target.value })}
-                  className="rounded-xl bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--ink)] outline-none"
-                >
-                  {REMINDER_TIME_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
+                <div className="flex flex-wrap gap-1.5 pl-7">
+                  {QUICK_DEFAULT_TIMES.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => updateSettings({ reminderTime: t })}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums transition ${
+                        settings.reminderTime === t
+                          ? 'bg-[var(--ink)] text-[var(--surface)]'
+                          : 'bg-[var(--surface-muted)] text-[var(--ink-2)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {t}
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
+
+              {platform === 'android' && notificationSync.exactAlarm === 'denied' && (
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-amber-500/8 px-5 py-3.5">
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <div className="text-xs leading-relaxed text-[var(--ink-2)]">
+                      Android đang hạn chế báo thức chính xác — hãy cấp quyền để thông báo reo đúng từng phút.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void openExactAlarmSettings()}
+                    className="shrink-0 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 active:scale-95"
+                  >
+                    Cấp quyền đúng giờ
+                  </button>
+                </div>
+              )}
 
               <div className="px-5 py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">

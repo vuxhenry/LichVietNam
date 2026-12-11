@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Bell,
   Check,
+  Clock,
   ListChecks,
   Moon,
   Plus,
@@ -18,16 +20,25 @@ import {
 import {
   CHECKLIST_PRESETS,
   EVENT_CATEGORIES,
-  REMINDER_OPTIONS,
   type CalendarType,
   type ChecklistItem,
   type EventCategory,
   type EventRecurrence,
 } from '../core/events/types';
+import { formatReminderTime } from '../core/notifications';
 import { useApp } from '../context/AppContext';
 
+const QUICK_REMINDER_DAYS = [
+  { value: 0, label: 'Đúng ngày' },
+  { value: 1, label: '1 ngày' },
+  { value: 3, label: '3 ngày' },
+  { value: 5, label: '5 ngày' },
+  { value: 7, label: '7 ngày' },
+  { value: 14, label: '14 ngày' },
+] as const;
+
 export const EventModal: React.FC = () => {
-  const { eventModal, closeEventModal, addEvent, updateEvent, triggerHaptic } = useApp();
+  const { eventModal, closeEventModal, addEvent, updateEvent, settings, triggerHaptic } = useApp();
   const { isOpen, editingEvent, defaultDate } = eventModal;
 
   const [isClosing, setIsClosing] = useState(false);
@@ -43,6 +54,8 @@ export const EventModal: React.FC = () => {
   const [isLeapMonth, setIsLeapMonth] = useState(false);
   const [recurrence, setRecurrence] = useState<EventRecurrence>('yearly');
   const [reminderDaysBefore, setReminderDaysBefore] = useState(3);
+  const [reminderTime, setReminderTime] = useState('08:00');
+  const [reminderDailyUntilEvent, setReminderDailyUntilEvent] = useState(true);
   const [note, setNote] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [newCheckText, setNewCheckText] = useState('');
@@ -65,6 +78,8 @@ export const EventModal: React.FC = () => {
       setIsLeapMonth(Boolean(editingEvent.isLeapMonth));
       setRecurrence(editingEvent.recurrence);
       setReminderDaysBefore(editingEvent.reminderDaysBefore);
+      setReminderTime(formatReminderTime(editingEvent.reminderTime, settings.reminderTime));
+      setReminderDailyUntilEvent(editingEvent.reminderDailyUntilEvent ?? true);
       setNote(editingEvent.note);
       setChecklist(editingEvent.checklist ? editingEvent.checklist.map((c) => ({ ...c })) : []);
     } else {
@@ -79,10 +94,12 @@ export const EventModal: React.FC = () => {
       setIsLeapMonth(baseLunar.leap);
       setRecurrence('yearly');
       setReminderDaysBefore(3);
+      setReminderTime(formatReminderTime(settings.reminderTime));
+      setReminderDailyUntilEvent(true);
       setNote('');
       setChecklist([]);
     }
-  }, [isOpen, editingEvent, defaultDate]);
+  }, [isOpen, editingEvent, defaultDate, settings.reminderTime]);
 
   // Smooth animated close helper
   const handleSmoothClose = () => {
@@ -224,7 +241,9 @@ export const EventModal: React.FC = () => {
       year: parsedYear,
       isLeapMonth: calendarType === 'lunar' ? isLeapMonth : false,
       recurrence,
-      reminderDaysBefore,
+      reminderDaysBefore: Math.max(0, Math.min(30, Math.floor(reminderDaysBefore || 0))),
+      reminderTime: formatReminderTime(reminderTime, settings.reminderTime),
+      reminderDailyUntilEvent,
       note: note.trim(),
       honoreeRelation: editingEvent?.honoreeRelation,
       honoreeName: editingEvent?.honoreeName,
@@ -447,42 +466,125 @@ export const EventModal: React.FC = () => {
             {previewText}
           </div>
 
-          {/* Recurrence & Reminder */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[var(--ink-3)]">
-                Lặp lại
-              </label>
-              <select
-                value={recurrence}
-                onChange={(e) => setRecurrence(e.target.value as EventRecurrence)}
-                className="w-full rounded-2xl bg-[var(--surface-muted)] px-3 py-2.5 text-xs font-medium text-[var(--ink)] outline-none"
-              >
-                <option value="yearly">
-                  Hàng năm ({calendarType === 'lunar' ? 'Âm lịch' : 'Dương lịch'})
-                </option>
-                <option value="monthly">
-                  Hàng tháng ({calendarType === 'lunar' ? 'Âm lịch' : 'Dương lịch'})
-                </option>
-                <option value="none">Chỉ một lần</option>
-              </select>
+          {/* Recurrence */}
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-[var(--ink-3)]">
+              Lặp lại
+            </label>
+            <select
+              value={recurrence}
+              onChange={(e) => setRecurrence(e.target.value as EventRecurrence)}
+              className="w-full rounded-2xl bg-[var(--surface-muted)] px-3 py-2.5 text-xs font-medium text-[var(--ink)] outline-none"
+            >
+              <option value="yearly">
+                Hàng năm ({calendarType === 'lunar' ? 'Âm lịch' : 'Dương lịch'})
+              </option>
+              <option value="monthly">
+                Hàng tháng ({calendarType === 'lunar' ? 'Âm lịch' : 'Dương lịch'})
+              </option>
+              <option value="none">Chỉ một lần</option>
+            </select>
+          </div>
+
+          {/* Dedicated Smart Reminder Configurator */}
+          <div className="space-y-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-muted)]/35 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
+                <Bell className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>Thông báo nhắc nhở</span>
+              </div>
+              <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--accent)]">
+                {reminderTime}
+              </span>
             </div>
 
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[var(--ink-3)]">
-                Nhắc nhở
-              </label>
-              <select
-                value={reminderDaysBefore}
-                onChange={(e) => setReminderDaysBefore(Number(e.target.value))}
-                className="w-full rounded-2xl bg-[var(--surface-muted)] px-3 py-2.5 text-xs font-medium text-[var(--ink)] outline-none"
-              >
-                {REMINDER_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+            {/* Quick lead days pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_REMINDER_DAYS.map((opt) => {
+                const active = reminderDaysBefore === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic();
+                      setReminderDaysBefore(opt.value);
+                    }}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                      active
+                        ? 'bg-[var(--ink)] text-[var(--surface)] shadow-xs'
+                        : 'bg-[var(--surface)] text-[var(--ink-2)] ring-1 ring-[var(--hairline)] hover:text-[var(--ink)]'
+                    }`}
+                  >
                     {opt.label}
-                  </option>
-                ))}
-              </select>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Custom days before + Exact reminder time */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[var(--ink-3)]">
+                  Nhắc trước (ngày)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={30}
+                  value={reminderDaysBefore}
+                  onChange={(e) => {
+                    const n = Math.max(0, Math.min(30, Number(e.target.value) || 0));
+                    setReminderDaysBefore(n);
+                  }}
+                  className="w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-xs font-semibold tabular-nums text-[var(--ink)] ring-1 ring-[var(--hairline)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--ink-3)]">
+                  <Clock className="h-3 w-3" />
+                  <span>Giờ nhắc cụ thể</span>
+                </label>
+                <input
+                  type="time"
+                  value={reminderTime}
+                  onChange={(e) => setReminderTime(e.target.value || settings.reminderTime)}
+                  className="w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-xs font-semibold tabular-nums text-[var(--ink)] ring-1 ring-[var(--hairline)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30"
+                />
+              </div>
+            </div>
+
+            {/* Daily countdown toggle */}
+            {reminderDaysBefore > 0 && (
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-[var(--surface)] px-3 py-2.5 ring-1 ring-[var(--hairline)]">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ink)]">
+                    Nhắc hằng ngày đến ngày diễn ra
+                  </div>
+                  <div className="text-[11px] text-[var(--ink-3)]">
+                    Đếm ngược mỗi ngày vào lúc {reminderTime}
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={reminderDailyUntilEvent}
+                  onChange={(e) => {
+                    triggerHaptic();
+                    setReminderDailyUntilEvent(e.target.checked);
+                  }}
+                  className="h-4.5 w-4.5 shrink-0 rounded accent-[var(--accent)]"
+                />
+              </label>
+            )}
+
+            {/* Live reminder schedule preview */}
+            <div className="rounded-xl bg-[var(--surface)]/80 px-3 py-2 text-[11px] leading-relaxed text-[var(--ink-2)]">
+              {reminderDaysBefore === 0
+                ? `Sẽ thông báo 1 lần lúc ${reminderTime} đúng ngày diễn ra sự kiện.`
+                : reminderDailyUntilEvent
+                  ? `Sẽ thông báo hằng ngày lúc ${reminderTime} từ trước ${reminderDaysBefore} ngày cho đến đúng ngày diễn ra (${reminderDaysBefore + 1} lần nhắc).`
+                  : `Sẽ thông báo 2 lần lúc ${reminderTime}: trước ${reminderDaysBefore} ngày và đúng ngày diễn ra.`}
             </div>
           </div>
 

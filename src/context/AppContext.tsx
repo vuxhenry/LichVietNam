@@ -14,6 +14,7 @@ import type { CalendarEvent } from '../core/events/types';
 import type { PrayerHostProfile } from '../core/prayers/prayers';
 import {
   registerNotificationTapListener,
+  requestExactAlarmPermission,
   sendTestNotification,
   syncEventNotifications,
   type NotificationSyncResult,
@@ -83,6 +84,7 @@ interface AppContextValue {
   notificationSync: NotificationSyncResult;
   toggleNotifications: (enabled: boolean) => Promise<NotificationSyncResult>;
   triggerTestNotification: () => Promise<{ ok: boolean; message: string }>;
+  openExactAlarmSettings: () => Promise<NotificationSyncResult>;
   prayerHost: PrayerHostProfile;
   updatePrayerHost: (patch: Partial<PrayerHostProfile>) => void;
   eventModal: EventModalState;
@@ -200,6 +202,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [notificationSync, setNotificationSync] = useState<NotificationSyncResult>(() => ({
     scheduled: 0,
     permission: 'prompt',
+    exactAlarm: 'unsupported',
     platform: Capacitor.getPlatform() as 'android' | 'ios' | 'web',
   }));
 
@@ -246,15 +249,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Sync local push reminders whenever events or notification preferences change
   useEffect(() => {
     let cancelled = false;
-    void syncEventNotifications(events, {
-      enabled: settings.notificationsEnabled,
-      reminderTime: settings.reminderTime,
-      askPermission: Capacitor.isNativePlatform() && settings.notificationsEnabled,
-    }).then((res) => {
-      if (!cancelled) setNotificationSync(res);
-    });
+    const runSync = (askPermission: boolean) => {
+      void syncEventNotifications(events, {
+        enabled: settings.notificationsEnabled,
+        reminderTime: settings.reminderTime,
+        askPermission,
+      }).then((res) => {
+        if (!cancelled) setNotificationSync(res);
+      });
+    };
+
+    runSync(Capacitor.isNativePlatform() && settings.notificationsEnabled);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        runSync(false);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [events, settings.notificationsEnabled, settings.reminderTime]);
 
@@ -482,6 +497,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return res;
   }, [events, settings.notificationsEnabled, settings.reminderTime]);
 
+  const openExactAlarmSettings = useCallback(async (): Promise<NotificationSyncResult> => {
+    await requestExactAlarmPermission();
+    const synced = await syncEventNotifications(events, {
+      enabled: settings.notificationsEnabled,
+      reminderTime: settings.reminderTime,
+      askPermission: false,
+    });
+    setNotificationSync(synced);
+    return synced;
+  }, [events, settings.notificationsEnabled, settings.reminderTime]);
+
   const updatePrayerHost = useCallback((patch: Partial<PrayerHostProfile>) => {
     setPrayerHost((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -574,6 +600,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notificationSync,
       toggleNotifications,
       triggerTestNotification,
+      openExactAlarmSettings,
       prayerHost,
       updatePrayerHost,
       eventModal,
@@ -615,6 +642,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notificationSync,
       toggleNotifications,
       triggerTestNotification,
+      openExactAlarmSettings,
       prayerHost,
       updatePrayerHost,
       eventModal,

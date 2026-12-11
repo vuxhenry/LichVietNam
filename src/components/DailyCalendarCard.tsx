@@ -230,6 +230,8 @@ export const DailyCalendarCard: React.FC<DailyCalendarCardProps> = ({
                   {dayInfo.lunarMonthName}
                 </div>
                 <div className="mt-0.5 text-xs font-medium text-[var(--ink-2)]">
+                  {dayInfo.lunar.day}/{dayInfo.lunar.month}
+                  {dayInfo.lunar.leap ? 'N' : ''} ÂL ·{' '}
                   {getMoonPhaseLabel(dayInfo.lunar.day, dayInfo.lunar.monthLength)} ·{' '}
                   {dayInfo.lunar.monthLength === 30 ? 'Tháng Đủ' : 'Tháng Thiếu'}
                 </div>

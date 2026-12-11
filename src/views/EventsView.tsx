@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Bell,
   BookOpen,
   Calendar,
   CheckSquare,
@@ -19,11 +20,13 @@ import { getDayInfo, getTodaySolar } from '../core/lunar/calendar';
 import { getUpcomingOccurrences } from '../core/events/engine';
 import { exportIcsFile } from '../core/events/ics';
 import { EVENT_CATEGORIES, type EventCategory } from '../core/events/types';
+import { formatReminderTime } from '../core/notifications';
 import { useApp } from '../context/AppContext';
 
 export const EventsView: React.FC = () => {
   const {
     events,
+    settings,
     openAddEventModal,
     openEditEventModal,
     deleteEvent,
@@ -255,6 +258,18 @@ export const EventsView: React.FC = () => {
                           {ev.year ? `/${ev.year}` : ''} {ev.calendarType === 'lunar' ? 'ÂL' : 'DL'}) · Đã qua
                         </div>
                       )}
+
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-3)]">
+                        <Bell className="h-3 w-3 shrink-0 text-[var(--gold)]" />
+                        <span>
+                          {formatReminderTime(ev.reminderTime, settings.reminderTime)} ·{' '}
+                          {ev.reminderDaysBefore === 0
+                            ? 'Nhắc đúng ngày'
+                            : (ev.reminderDailyUntilEvent ?? true)
+                              ? `Nhắc hằng ngày trước ${ev.reminderDaysBefore} ngày`
+                              : `Nhắc trước ${ev.reminderDaysBefore} ngày & đúng ngày`}
+                        </span>
+                      </div>
 
                       {ev.note && (
                         <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-3)]">
